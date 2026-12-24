@@ -9,8 +9,10 @@ only altloc labels ``{' ', 'A', '1'}``. That had two consequences:
    minority occupancy, and — because the filter ran per atom — a residue could
    end up with its backbone from one alternate and its side chain from another.
 
-v3.6.0 selects **per residue**: blank-altloc atoms are always kept, and among
-lettered alternates the label with the highest summed occupancy wins.
+v3.6.0 selects **per conformer**: blank-altloc atoms are always kept, and residues
+whose alternates touch all take the label with the highest summed occupancy, so
+bonded neighbours are never spliced from different conformers and ligands that
+share a site are never superimposed.
 
 This script audits every structure it is given under both policies and reports
 the differences, so the scope of the change is measured rather than asserted.
@@ -79,10 +81,10 @@ def _altloc_census(path: str) -> Dict[str, int]:
     lettered = [r for r in records if r.altloc not in _pdbio.BLANK_ALTLOCS]
     residues_with_alts = {r.residue_key for r in lettered}
     winners = _pdbio.winning_altlocs(records)
-    # Residues where the majority conformer is not the legacy 'A'/'1' choice.
+    # Residues where the chosen conformer is not the legacy 'A'/'1' choice.
     changed = {
         rkey for rkey, label in winners.items()
-        if label not in _pdbio.LEGACY_ALTLOC_ACCEPT
+        if label is not None and label not in _pdbio.LEGACY_ALTLOC_ACCEPT
     }
     # Residues the legacy filter would have deleted entirely.
     legacy_kept = {
@@ -96,6 +98,7 @@ def _altloc_census(path: str) -> Dict[str, int]:
         "n_residues": len({r.residue_key for r in records}),
         "n_residues_with_alternates": len(residues_with_alts),
         "n_residues_majority_not_A": len(changed),
+        "n_ligands_not_in_chosen_conformer": sum(w is None for w in winners.values()),
         "n_residues_lost_under_legacy": len(dropped),
     }
 
@@ -107,16 +110,16 @@ def analyse(paths: List[Path]) -> dict:
         p = str(path)
         try:
             legacy = _audit_with_policy(p, "legacy")
-            residue = _audit_with_policy(p, "residue")
+            conformer = _audit_with_policy(p, "conformer")
         except Exception as exc:  # pragma: no cover - diagnostic path
             rows.append({"structure": path.name, "error": str(exc)})
             continue
 
         deltas = {}
         for name, getter in _COMPARED_FIELDS:
-            before, after = getter(legacy), getter(residue)
+            before, after = getter(legacy), getter(conformer)
             if before != after:
-                deltas[name] = {"legacy": before, "residue": after}
+                deltas[name] = {"legacy": before, "conformer": after}
 
         if not deltas:
             n_identical += 1
@@ -160,7 +163,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     out_path.write_text(json.dumps(report, indent=2) + "\n")
 
     print("=" * 72)
-    print("Alternate-location policy sensitivity (legacy per-atom → per-residue)")
+    print("Alternate-location policy sensitivity (legacy per-atom → per-conformer)")
     print("=" * 72)
     print(f"{'structure':<34}{'alt res':>8}{'maj≠A':>7}{'identical':>11}")
     for row in report["structures"]:
@@ -177,7 +180,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         if row.get("deltas"):
             print(f"\nchanged fields for {row['structure']}:")
             for name, d in row["deltas"].items():
-                print(f"  {name:<28} {d['legacy']} → {d['residue']}")
+                print(f"  {name:<28} {d['legacy']} → {d['conformer']}")
     print(
         f"\n{report['n_identical_under_both_policies']}/{report['n_structures']} "
         f"structures identical under both policies"

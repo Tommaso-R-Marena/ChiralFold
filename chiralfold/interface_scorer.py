@@ -142,7 +142,7 @@ def _parse_atoms(pdb_path: str,
 
     Delegates to :mod:`chiralfold._pdbio`, so water is skipped, only the first
     model of a multi-model file is read, and alternate locations are resolved to
-    one self-consistent conformation per residue. De-duplication now includes the
+    one self-consistent conformation. De-duplication now includes the
     insertion code: keying on ``(chain, resseq, name)`` made residues ``47`` and
     ``47A`` overwrite each other, silently deleting atoms from any structure with
     insertion codes (common in antibody and protease numbering).

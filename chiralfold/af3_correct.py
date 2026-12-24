@@ -111,7 +111,7 @@ def _parse_pdb_full(pdb_path: str):
     Reads **every** model: a multi-model file is corrected model by model, and
     each residue is keyed by its model number so stereocentres in models 2..n
     are neither skipped nor conflated with model 1. Alternate locations are
-    resolved to one self-consistent conformation per residue by
+    resolved to one self-consistent conformation by
     :mod:`chiralfold._pdbio`.
 
     Returns:

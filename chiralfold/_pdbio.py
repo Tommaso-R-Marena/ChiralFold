@@ -28,6 +28,11 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Dict, Iterable, Iterator, List, NamedTuple, Optional, Set, Tuple
 
+import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
+
 #: Solvent residue names skipped by every ChiralFold parser.
 WATER_RESNAMES: frozenset = frozenset({"HOH", "WAT", "DOD"})
 
@@ -154,50 +159,121 @@ def iter_atom_records(
         )
 
 
+#: Heavy atoms of two residues at or below this separation (Å) are touching, so
+#: the residues' alternates have to be chosen together. It is the largest
+#: heavy-atom separation the clash check can flag (two S or P atoms at 1.80 Å
+#: radius, less the 0.4 Å overlap cutoff), and it covers every covalent bond.
+ALTLOC_CONTACT_DISTANCE: float = 3.2
+
+#: Atoms that mark a residue as part of a peptide chain.
+_PEPTIDE_BACKBONE: frozenset = frozenset({"N", "CA", "C"})
+
+ResidueKey = Tuple[int, str, int, str]
+
+
+def _is_hydrogen(rec: AtomRecord) -> bool:
+    if rec.element:
+        return rec.element.upper() in ("H", "D")
+    return rec.name.lstrip("0123456789")[:1] == "H"
+
+
+def _touching_residue_groups(lettered: List[AtomRecord]) -> List[List[ResidueKey]]:
+    """Group residues whose lettered alternates touch, directly or in a chain."""
+    keys = list(dict.fromkeys(r.residue_key for r in lettered))
+    index = {key: i for i, key in enumerate(keys)}
+    heavy = [r for r in lettered if not _is_hydrogen(r)]
+    if not heavy:
+        return [[key] for key in keys]
+
+    # The fourth coordinate keeps atoms of different models apart.
+    tree = cKDTree([(r.x, r.y, r.z, 1000.0 * r.model) for r in heavy])
+    pairs = tree.query_pairs(ALTLOC_CONTACT_DISTANCE, output_type="ndarray")
+    owner = np.array([index[r.residue_key] for r in heavy])
+    i, j = owner[pairs].T
+    contacts = coo_matrix((np.ones(len(i)), (i, j)), shape=(len(keys), len(keys)))
+
+    groups: Dict[int, List[ResidueKey]] = defaultdict(list)
+    for key, group in zip(keys, connected_components(contacts, directed=False)[1]):
+        groups[int(group)].append(key)
+    return list(groups.values())
+
+
 def winning_altlocs(
     records: Iterable[AtomRecord],
-) -> Dict[Tuple[int, str, int, str], str]:
-    """Pick one alternate-location label per residue.
+) -> Dict[ResidueKey, Optional[str]]:
+    """Pick one alternate-location label per residue, consistently between neighbours.
 
-    The label with the highest occupancy summed over the residue's atoms wins;
-    ties break on the label itself so the choice is deterministic. Residues with
-    no lettered alternates are absent from the result.
+    Atoms sharing a label belong to the same conformer of the model, so residues
+    whose alternates touch (:data:`ALTLOC_CONTACT_DISTANCE`) are decided as one
+    group: labels are ranked by occupancy summed over the group's atoms, ties
+    breaking on the label, and every residue takes the top label. Isolated
+    residues form a group of their own.
 
-    Choosing per *residue* rather than per *atom* matters: a residue whose
-    backbone came from alternate ``A`` and whose side chain came from ``B`` is
-    not a conformation that exists in the model, and scoring it produces
-    intra-residue geometry outliers and clashes that are pure artefacts.
+    Deciding per *atom* can take a backbone from ``A`` and its side chain from
+    ``B``. Deciding per *residue* has the same flaw one level up: it joins
+    neighbours from different conformers, breaking the peptide bond between them
+    (5E7B 26/27: 2.24 Å), and keeps two ligands that occupy one site in turn, one
+    on top of the other (8GEW ``J1W``/``OLA``).
+
+    A residue without the group's top label takes the highest-ranked label it
+    does have if it belongs to a polymer or also has blank-altloc atoms.
+    Otherwise it is a ligand that is absent from the chosen conformer, and maps
+    to ``None``: none of its atoms are kept.
+
+    Residues with no lettered alternates are absent from the result.
     """
-    weights: Dict[Tuple[int, str, int, str], Dict[str, float]] = defaultdict(
-        lambda: defaultdict(float)
-    )
+    weights: Dict[ResidueKey, Dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    lettered: List[AtomRecord] = []
+    names: Dict[ResidueKey, Set[str]] = defaultdict(set)
+    always_present: Set[ResidueKey] = set()
     for rec in records:
-        if rec.altloc not in BLANK_ALTLOCS:
-            weights[rec.residue_key][rec.altloc] += rec.occupancy
-    return {
-        rkey: min(labels.items(), key=lambda kv: (-kv[1], kv[0]))[0]
-        for rkey, labels in weights.items()
-    }
+        if rec.altloc in BLANK_ALTLOCS:
+            always_present.add(rec.residue_key)
+            continue
+        lettered.append(rec)
+        weights[rec.residue_key][rec.altloc] += rec.occupancy
+        names[rec.residue_key].add(rec.name)
+        if rec.record == "ATOM":
+            always_present.add(rec.residue_key)
+    if not lettered:
+        return {}
+
+    winners: Dict[ResidueKey, Optional[str]] = {}
+    for group in _touching_residue_groups(lettered):
+        totals: Dict[str, float] = defaultdict(float)
+        for key in group:
+            for label, weight in weights[key].items():
+                totals[label] += weight
+        ranked = sorted(totals, key=lambda label: (-totals[label], label))
+        for key in group:
+            best = next(label for label in ranked if label in weights[key])
+            keep = (
+                best == ranked[0]
+                or key in always_present
+                or _PEPTIDE_BACKBONE <= names[key]
+            )
+            winners[key] = best if keep else None
+    return winners
 
 
 #: Altloc labels the pre-v3.6.0 per-atom filter accepted.
 LEGACY_ALTLOC_ACCEPT: frozenset = frozenset({" ", "", "A", "1"})
 
 #: Supported alternate-location selection policies.
-ALTLOC_POLICIES: Tuple[str, ...] = ("residue", "legacy")
+ALTLOC_POLICIES: Tuple[str, ...] = ("conformer", "legacy")
 
 
 def select_altlocs(
-    records: List[AtomRecord], policy: str = "residue"
+    records: List[AtomRecord], policy: str = "conformer"
 ) -> List[AtomRecord]:
     """Return *records* reduced to a single conformation.
 
     Args:
         records: Parsed atom records, in file order.
         policy:
-            ``"residue"`` (default) — blank-altloc atoms are always kept, and
-            among lettered alternates only the residue's winning label
-            (see :func:`winning_altlocs`) survives. Each
+            ``"conformer"`` (default) — blank-altloc atoms are always kept, and
+            among lettered alternates only the label chosen for the residue by
+            :func:`winning_altlocs` survives. Each
             ``(model, chain, resseq, icode, name)`` appears at most once.
 
             ``"legacy"`` — reproduces the pre-v3.6.0 per-atom filter, which
@@ -214,11 +290,11 @@ def select_altlocs(
             f"unknown altloc policy {policy!r}; expected one of {ALTLOC_POLICIES}"
         )
 
-    winner = winning_altlocs(records) if policy == "residue" else {}
+    winner = winning_altlocs(records) if policy == "conformer" else {}
     kept: List[AtomRecord] = []
     seen: Set[Tuple[int, str, int, str, str]] = set()
     for rec in records:
-        if policy == "residue":
+        if policy == "conformer":
             if rec.altloc not in BLANK_ALTLOCS:
                 if winner.get(rec.residue_key) != rec.altloc:
                     continue
@@ -238,7 +314,7 @@ def read_atom_records(
     first_model_only: bool = True,
     skip_water: bool = True,
     resolve_altlocs: bool = True,
-    altloc_policy: str = "residue",
+    altloc_policy: str = "conformer",
     chains: Optional[Iterable[str]] = None,
 ) -> List[AtomRecord]:
     """Read *path* and return its coordinate records.
@@ -275,7 +351,7 @@ def read_lines_and_records(
     first_model_only: bool = True,
     skip_water: bool = True,
     resolve_altlocs: bool = True,
-    altloc_policy: str = "residue",
+    altloc_policy: str = "conformer",
 ) -> Tuple[List[str], List[AtomRecord]]:
     """Like :func:`read_atom_records` but also returns the raw lines.
 

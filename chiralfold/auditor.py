@@ -318,14 +318,13 @@ def _parse_pdb(pdb_path: str) -> List[_Atom]:
     Rules applied:
     - Only the first MODEL is read (NMR / multi-model depositions).
     - HOH / WAT / DOD water residues are skipped.
-    - Alternate locations are resolved **per residue**: blank-altloc atoms are
-      always kept, and among the lettered alternates of a residue the label
-      with the highest summed occupancy wins (ties broken by label). Prior
-      releases hard-coded the accept-list ``{' ', 'A', '1'}`` per *atom*, which
-      (a) silently dropped every atom of a residue modelled only as altloc
-      ``B``/``C`` and (b) could keep the minority conformer, or even mix atoms
-      from different alternates within one residue, producing spurious
-      intra-residue geometry and clash signals.
+    - Alternate locations are reduced to one conformer: blank-altloc atoms are
+      always kept, and residues whose alternates touch take the same label, the
+      one with the highest summed occupancy (see
+      :func:`chiralfold._pdbio.winning_altlocs`). Prior releases hard-coded the
+      accept-list ``{' ', 'A', '1'}`` per *atom*, which silently dropped every
+      atom of a residue modelled only as altloc ``B``/``C`` and could keep the
+      minority conformer.
     - Lines shorter than 54 characters are skipped.
     """
     return [

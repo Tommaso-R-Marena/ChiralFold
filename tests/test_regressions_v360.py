@@ -183,6 +183,95 @@ def test_altloc_choice_is_residue_consistent(tmp_path):
     assert len(records) == 2
 
 
+def _atom(name, altloc, resname, resseq, xyz, occ, record="ATOM", element="C"):
+    x, y, z = xyz
+    return (
+        f"{record:<6}{1:5d}  {name:<3}{altloc}{resname:>3} A{resseq:4d}    "
+        f"{x:8.3f}{y:8.3f}{z:8.3f}{occ:6.2f}{0:6.2f}          {element:>2}\n"
+    )
+
+
+def _kept(tmp_path, *lines):
+    pdb = tmp_path / "alternates.pdb"
+    pdb.write_text("".join(lines) + "END\n")
+    return [(r.resname, r.resseq, r.altloc) for r in _pdbio.read_atom_records(str(pdb))]
+
+
+def test_bonded_neighbours_come_from_one_conformer(tmp_path):
+    """The majority label is decided for touching residues together.
+
+    Deciding residue by residue took residue 1 from B and residue 2 from A here,
+    splicing two conformers across the peptide bond (5E7B 26/27: C-N 2.24 A).
+    """
+    lines = [
+        _atom("C", "A", "ALA", 1, (0.0, 0.0, 0.0), 0.45),
+        _atom("C", "B", "ALA", 1, (0.0, 2.0, 0.0), 0.55),
+        _atom("N", "A", "GLY", 2, (1.33, 0.0, 0.0), 0.70, element="N"),
+        _atom("N", "B", "GLY", 2, (1.33, 2.0, 0.0), 0.30, element="N"),
+    ]
+    assert _kept(tmp_path, *lines) == [("ALA", 1, "A"), ("GLY", 2, "A")]
+
+
+def test_separate_residues_choose_their_conformers_independently(tmp_path):
+    lines = [
+        _atom("CB", "A", "ALA", 1, (0.0, 0.0, 0.0), 0.40),
+        _atom("CB", "B", "ALA", 1, (0.5, 0.0, 0.0), 0.60),
+        _atom("CB", "A", "ALA", 9, (20.0, 0.0, 0.0), 0.70),
+        _atom("CB", "B", "ALA", 9, (20.5, 0.0, 0.0), 0.30),
+    ]
+    assert _kept(tmp_path, *lines) == [("ALA", 1, "B"), ("ALA", 9, "A")]
+
+
+@pytest.mark.parametrize("occ_a, occ_b, winner", [
+    (0.6, 0.4, ("J1W", 201, "A")),
+    (0.4, 0.6, ("OLA", 202, "B")),
+])
+def test_ligands_sharing_a_site_are_not_both_kept(tmp_path, occ_a, occ_b, winner):
+    """Two molecules modelled as A and B in one site are alternatives.
+
+    Keeping both raised the clashscore of 8GEW from 11 to 102.
+    """
+    lines = [
+        _atom("C1", "A", "J1W", 201, (0.0, 0.0, 0.0), occ_a, record="HETATM"),
+        _atom("C1", "B", "OLA", 202, (0.4, 0.0, 0.0), occ_b, record="HETATM"),
+    ]
+    assert _kept(tmp_path, *lines) == [winner]
+
+
+def test_minority_label_never_deletes_a_polymer_residue(tmp_path):
+    """Neighbours may carry different label sets; the chain must stay complete."""
+    lines = [
+        _atom("C", "A", "ALA", 1, (0.0, 0.0, 0.0), 0.9),
+        _atom("N", "B", "GLY", 2, (1.33, 0.0, 0.0), 0.5, element="N"),
+        # A modified residue is HETATM, and is recognised by its backbone.
+        _atom("N", "C", "DAL", 3, (3.0, 0.0, 0.0), 0.5, record="HETATM", element="N"),
+        _atom("CA", "C", "DAL", 3, (4.4, 0.0, 0.0), 0.5, record="HETATM"),
+        _atom("C", "C", "DAL", 3, (5.2, 1.2, 0.0), 0.5, record="HETATM"),
+    ]
+    assert {k[:2] for k in _kept(tmp_path, *lines)} == {("ALA", 1), ("GLY", 2), ("DAL", 3)}
+
+
+def test_isolated_ligand_modelled_only_as_altloc_b_is_kept(tmp_path):
+    lines = [
+        _atom("CB", "A", "ALA", 1, (0.0, 0.0, 0.0), 1.0),
+        _atom("C1", "B", "MPD", 201, (20.0, 0.0, 0.0), 0.5, record="HETATM"),
+    ]
+    assert _kept(tmp_path, *lines) == [("ALA", 1, "A"), ("MPD", 201, "B")]
+
+
+def test_conformers_are_chosen_separately_in_each_model(tmp_path):
+    pdb = tmp_path / "models.pdb"
+    pdb.write_text("".join(
+        f"MODEL     {m:4d}\n"
+        + _atom("CB", "A", "ALA", 1, (0.0, 0.0, 0.0), occ_a)
+        + _atom("CB", "B", "ALA", 1, (0.5, 0.0, 0.0), 1.0 - occ_a)
+        + "ENDMDL\n"
+        for m, occ_a in ((1, 0.8), (2, 0.2))
+    ))
+    records = _pdbio.read_atom_records(str(pdb), first_model_only=False)
+    assert [(r.model, r.altloc) for r in records] == [(1, "A"), (2, "B")]
+
+
 def test_insertion_codes_are_distinct_residues(tmp_path):
     """Residues 47 and 47A must not overwrite each other."""
     pdb = tmp_path / "icode.pdb"
@@ -201,7 +290,7 @@ def test_insertion_codes_are_distinct_residues(tmp_path):
 def test_altloc_policy_only_affects_alternate_bearing_residues():
     """Structures with no lettered alternates must audit identically.
 
-    This bounds the effect of the v3.6.0 per-residue altloc policy on any
+    This bounds the effect of the v3.6.0 altloc policy on any
     previously published aggregate: only residues that actually carry alternate
     conformations can change. ``benchmarks/altloc_policy_sensitivity.py``
     reports the measured deltas across the repository corpus.

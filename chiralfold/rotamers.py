@@ -236,7 +236,7 @@ def _parse_pdb_atoms(pdb_path: str) -> List[Dict[str, Any]]:
 
     Delegates to :mod:`chiralfold._pdbio`, so water is skipped, only the first
     model of a multi-model deposition is read, and alternate locations are
-    resolved to one self-consistent conformation per residue. The previous
+    resolved to one self-consistent conformation. The previous
     inline parser did none of these things: for an NMR ensemble every model's
     atoms were read and then silently overwritten by the last model in
     :func:`_group_by_residue`, and alternate conformers overwrote each other.
