@@ -9,11 +9,18 @@ D-peptides (Childs et al. 2025). This module fixes them.
 Correction method:
   For each Cα with wrong chirality, reflect its position across the
   plane defined by its three backbone neighbors (N, C, Cβ). This
-  inverts the stereocenter while minimally perturbing the backbone.
+  inverts the stereocenter and keeps the bonds of Cα and the N-Cα-C angle.
+
+  It moves Cα by about 1 Å and nothing else, so the angles around the two
+  neighbouring peptide bonds are distorted: on ubiquitin, C-N-CA goes from
+  121° to 147° and CA-C-N from 118° to 138° on average
+  (benchmarks/af3_correction_geometry.py). Treat the output as a starting
+  point for refinement or energy minimisation, not as a finished model.
 
 Reference:
-  Childs, Zhou & Donald (2025). "Has AlphaFold 3 Solved the Protein
-  Folding Problem for D-Peptides?" bioRxiv 2025.03.14.643307
+  Childs, Zhou & Donald (2025). "AlphaFold 3 Fails to Predict D-peptide
+  Chirality, Fold, and Binding Pose in Heterochiral Complexes."
+  bioRxiv 2025.03.14.643307
 """
 
 from __future__ import annotations
@@ -474,7 +481,8 @@ def correct_chirality(pdb_path: str, output_path: str) -> Dict:
     For each Cα with incorrect chirality:
       1. Identify its N, C, Cβ neighbors.
       2. Reflect Cα across the plane defined by N, C, Cβ — this inverts
-         the stereocenter while minimally displacing the backbone.
+         the stereocenter. Neighbouring peptide angles are distorted
+         (see the module docstring).
       3. If an H atom is present on Cα (HA), also reflect it symmetrically.
       4. Write all corrected coordinates to output_path.
 

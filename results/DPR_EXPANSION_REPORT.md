@@ -1,3 +1,6 @@
+> **Superseded.** This describes the first D-residue survey, whose counts and error classes were wrong.
+> See `results/DATA_README.md` for the corrected survey and `results/archive_chirality/mismatch_origins.csv` for the evidence per structure.
+
 # DPR Full-Coverage Expansion Report
 
 **Date:** 2026-04-09  

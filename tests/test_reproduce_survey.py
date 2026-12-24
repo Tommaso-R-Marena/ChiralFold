@@ -1,6 +1,7 @@
-"""Test the offline D-residue survey reproduction script."""
+"""Test the offline recomputation of the D-residue survey."""
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -17,6 +18,7 @@ def test_reproduce_d_residue_errors_script():
         timeout=120,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
+    summary = json.loads((ROOT / "results/d_residue_verification_summary.json").read_text(encoding="utf-8"))
     assert "PASS" in proc.stdout
-    assert "12,573" in proc.stdout or "12573" in proc.stdout.replace(",", "")
-    assert "29" in proc.stdout
+    assert f"{summary['checkable_residues']:,}" in proc.stdout
+    assert f"{summary['l_error']} in {len(summary['errors_by_structure'])} structures" in proc.stdout

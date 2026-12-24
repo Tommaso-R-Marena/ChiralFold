@@ -1,0 +1,27 @@
+{
+  "baseline": "20141203",
+  "latest": "20260101",
+  "problem": "WRONG HAND",
+  "centres": 576,
+  "entries": 315,
+  "reports_without_entry_left_out": [
+    "2w74"
+  ],
+  "centre_outcomes": {
+    "still flagged": 568,
+    "carried over to the replacing entry": 3,
+    "still wrong": 1,
+    "atom names corrected": 1,
+    "label corrected": 1,
+    "report out of date": 1,
+    "coordinates corrected": 1
+  },
+  "still_flagged_measured": 568,
+  "still_flagged_wrong_hand_by_our_test": 502,
+  "still_flagged_too_flat_by_our_test": 66,
+  "entries_with_no_centre_fixed": 311,
+  "entries_with_some_centres_fixed": 0,
+  "entries_with_nothing_left_wrong": 4,
+  "entries_withdrawn": 0,
+  "new_in_latest_among_baseline_entries": 10
+}

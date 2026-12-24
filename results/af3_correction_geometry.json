@@ -1,0 +1,55 @@
+{
+  "structure": "1UBQ (L coordinates)",
+  "residues_given_a_D_label": 12,
+  "violations_before": 12,
+  "violations_after": 0,
+  "ca_shift_angstrom": {
+    "mean": 0.99,
+    "max": 1.08
+  },
+  "geometry": {
+    "C(-1)-N-CA": {
+      "mean_before_deg": 121.0,
+      "mean_after_deg": 147.3,
+      "mean_abs_change_deg": 32.1,
+      "max_after_deg": 166.1
+    },
+    "N-CA-C": {
+      "mean_before_deg": 107.9,
+      "mean_after_deg": 107.9,
+      "mean_abs_change_deg": 0.0,
+      "max_after_deg": 111.2
+    },
+    "CA-C-N(+1)": {
+      "mean_before_deg": 117.6,
+      "mean_after_deg": 137.7,
+      "mean_abs_change_deg": 32.0,
+      "max_after_deg": 155.9
+    },
+    "CA-C-O": {
+      "mean_before_deg": 119.0,
+      "mean_after_deg": 95.7,
+      "mean_abs_change_deg": 34.0,
+      "max_after_deg": 155.4
+    },
+    "CA-CB-CG": {
+      "mean_before_deg": 113.3,
+      "mean_after_deg": 124.9,
+      "mean_abs_change_deg": 13.9,
+      "max_after_deg": 138.5
+    },
+    "omega before residue": {
+      "mean_before_deg": 2.9,
+      "mean_after_deg": 21.3,
+      "mean_abs_change_deg": 20.4,
+      "max_after_deg": 50.4
+    },
+    "omega after residue": {
+      "mean_before_deg": 2.1,
+      "mean_after_deg": 22.3,
+      "mean_abs_change_deg": 20.3,
+      "max_after_deg": 44.2
+    }
+  },
+  "note": "omega rows are deviations from planarity (0 or 180 degrees)."
+}

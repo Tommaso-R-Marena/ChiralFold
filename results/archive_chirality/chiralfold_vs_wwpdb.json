@@ -1,0 +1,104 @@
+{
+ "snapshot": "20260101",
+ "seed": 20260101,
+ "groups": {
+  "D-residue mismatches and flat centres": {
+   "entries": 25,
+   "entries_without_legacy_file": 1,
+   "residues_scored": 14654,
+   "found_by_both": 27,
+   "wwpdb_only": [],
+   "chiralfold_only": [],
+   "reported_with_unknown_residue_names": {
+    "FVA": 4,
+    "OMY": 3,
+    "3FG": 3,
+    "HYP": 2,
+    "CSD": 2,
+    "CSO": 2,
+    "NLE": 2,
+    "FHO": 2,
+    "CY3": 1,
+    "ORN": 1,
+    "LME": 1,
+    "KYN": 1,
+    "LPD": 1,
+    "DAB": 1,
+    "OIC": 1,
+    "4PH": 1,
+    "STA": 1,
+    "EEP": 1
+   }
+  },
+  "random, flagged": {
+   "entries": 148,
+   "entries_without_legacy_file": 2,
+   "residues_scored": 105712,
+   "found_by_both": 307,
+   "wwpdb_only": [
+    [
+     "2efq",
+     "A",
+     "75",
+     "LYS"
+    ],
+    [
+     "2o9u",
+     "X",
+     "1096",
+     "PRO"
+    ],
+    [
+     "1ebh",
+     "A",
+     "38",
+     "ALA"
+    ],
+    [
+     "1ebh",
+     "B",
+     "38",
+     "ALA"
+    ],
+    [
+     "1ppy",
+     "A",
+     "17",
+     "HIS"
+    ]
+   ],
+   "chiralfold_only": [],
+   "reported_with_unknown_residue_names": {
+    "CXM": 9,
+    "AYA": 7,
+    "ASA": 6,
+    "TH5": 3,
+    "TYS": 2,
+    "CSX": 2,
+    "XFW": 2,
+    "NEP": 2,
+    "FHO": 1,
+    "LLP": 1,
+    "CSO": 1,
+    "SAM": 1,
+    "HZP": 1
+   }
+  },
+  "random, not flagged": {
+   "entries": 144,
+   "entries_without_legacy_file": 6,
+   "residues_scored": 84862,
+   "found_by_both": 0,
+   "wwpdb_only": [],
+   "chiralfold_only": [],
+   "reported_with_unknown_residue_names": {
+    "PCA": 4,
+    "KCX": 2,
+    "LLP": 2,
+    "CSD": 1,
+    "MEA": 1,
+    "UX8": 1
+   }
+  }
+ }
+}

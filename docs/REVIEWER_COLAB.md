@@ -6,7 +6,7 @@ Use this ordered path when evaluating the Bioinformatics submission. Total time:
 
 **Notebook:** [`demos/Reproduce_PDB_D_Residue_Errors_5min.ipynb`](../demos/Reproduce_PDB_D_Residue_Errors_5min.ipynb)
 
-Recomputes the headline **12,573 residues / 29 errors / 16 structures** from the frozen CSV. No ChiralFold import, no RCSB network after clone.
+Recomputes the survey (**13,277 residues, 28 mismatches in 15 structures**) from the stored coordinates. No ChiralFold import, no RCSB network after clone.
 
 ## 2. Interactive results dashboard (offline plots)
 
@@ -18,25 +18,24 @@ Single notebook covering all headline metrics:
 |-------|----------------|
 | Ramachandran progression | Spearman ρ vs sample size (paper headline n=362) |
 | Ramachandran scatter | ChiralFold vs wwPDB outlier % |
-| D-residue taxonomy | 29 errors by class and CCD code |
-| Experimental validation | 16 error structures + automated pass/borderline |
+| D-residue survey | 28 mismatches by CCD code, and which side (label or coordinates) is wrong |
+| Origins | Evidence for each of the 15 structures |
 | AF3 correction | 100% detection / 0% residual on Childs-system peptides |
-| mmCIF re-verification | 29/29 known errors recovered; universe scan (9BC4) |
 | Lean / interpretation | Machine-checked no-go theorems summary |
 
 Manifest: `results/colab_integrated_manifest.json` (version 3.6.0).
 
-## 3. mmCIF expansion (optional; network)
+## 3. Rebuild the survey from the archive (optional; network)
 
 **Notebook:** [`demos/Reproduce_mmCIF_D_Residue_Survey.ipynb`](../demos/Reproduce_mmCIF_D_Residue_Survey.ipynb)
 
-Live RCSB mmCIF scan: known-error cohort + mmCIF-only universe ($n=79$ at freeze).
+Reads every D-residue entry from the 1 January 2026 PDB snapshot (about 1–4 minutes).
 
 ## 4. Experimental validation (optional; network)
 
 **Notebook:** [`demos/D_Residue_Experimental_Validation.ipynb`](../demos/D_Residue_Experimental_Validation.ipynb)
 
-RCSB metadata + wwPDB CCD InChI cross-check for all 16 error structures.
+Compares all 15 mismatch structures with the CCD's own coordinates and the wwPDB validation report.
 
 ## 5. Edge cases + clash isometry (~3 min)
 

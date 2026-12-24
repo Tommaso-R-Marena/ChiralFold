@@ -1,0 +1,23 @@
+{
+  "baseline": "20141203",
+  "latest": "20260101",
+  "problem": "PLANAR",
+  "centres": 1419,
+  "entries": 874,
+  "reports_without_entry_left_out": [
+    "3tn1"
+  ],
+  "centre_outcomes": {
+    "still flagged": 1366,
+    "entry withdrawn": 38,
+    "carried over to the replacing entry": 15
+  },
+  "still_flagged_measured": 1356,
+  "still_flagged_wrong_hand_by_our_test": 0,
+  "still_flagged_too_flat_by_our_test": 1356,
+  "entries_with_no_centre_fixed": 867,
+  "entries_with_some_centres_fixed": 0,
+  "entries_with_nothing_left_wrong": 0,
+  "entries_withdrawn": 7,
+  "new_in_latest_among_baseline_entries": 15
+}

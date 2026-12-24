@@ -1,32 +1,24 @@
 {
-  "generated_at": "2026-07-20T18:25:22.783113+00:00",
+  "generated_at": "2026-12-24T21:10:38.491952+00:00",
   "chiralfold_version": "3.6.0",
   "dashboard_notebook": "demos/ChiralFold_Results_Dashboard.ipynb",
   "interpretation": {
     "paper_headline_ramachandran": "Manuscript headline: n=362 clean (363 minus 5M2K glycopeptide), Spearman \u03c1=0.521, Pearson r=0.853 on Ramachandran outlier percentage.",
     "colab_replications": "Colab Expanded Ramachandran runs (n=155, n=285) are independent replications at different sample sizes/seeds \u2014 not interchangeable with the chain-ID-fixed n=362 benchmark.",
-    "d_residue_survey": "PDB-wide survey: 12,573 checkable D-residues in 4,623 files; 29 D-label/L-coordinate mismatches in 16 structures (0.23%).",
-    "experimental_validation": "14/14 non-borderline error structures pass automated RCSB+CCD criteria; 2 borderline (1KO0, 2H9E) require manual review.",
+    "d_residue_survey": "All D-amino-acid residues in the 20260101 PDB snapshot: 13,277 checkable residues in 1,261 entries; 28 D-label/L-coordinate mismatches in 15 structures (0.21%). The wwPDB validation reports already flag 28 of them.",
+    "d_label_history": "Of 2,002 D residues released before 2012 and found in their first archived copy, 141 carried another name then.",
+    "experimental_validation": "15/15 mismatch structures confirmed against the CCD's own coordinates and the wwPDB validation report. This confirms the mismatch, not which side (label or coordinates) is wrong.",
     "af3_correction": "Synthetic AF3-mimetic benchmark: 100% detection and correction of inverted stereocenters; 0% residual violations; ~37 ms full pipeline.",
-    "aristotle_lean": "Machine-checked Lean 4 chirality no-go theorems in formal/chirality_nogo/ (Aristotle / Harmonic): distance-only representations cannot recover signed orientation; lake build clean.",
-    "mmcif_reverification": "Native mmCIF: known-error cohort recovers 29/29 mismatches; live mmCIF-only universe (79 entries) adds 1 new error(s) ['9BC4'] (demos/Reproduce_mmCIF_D_Residue_Survey.ipynb)."
+    "aristotle_lean": "Machine-checked Lean 4 chirality no-go theorems in formal/chirality_nogo/ (Aristotle / Harmonic): distance-only representations cannot recover signed orientation; lake build clean."
   },
   "headline_metrics": {
     "d_residue_survey": {
-      "residues_checked": 12573,
-      "pdb_files": 4623,
-      "errors": 29,
-      "structures_with_errors": 16,
-      "error_rate_pct": 0.23
-    },
-    "mmcif_universe": {
-      "n_mmcif_only": 79,
-      "n_universe_entries": 1324,
-      "known_errors_recovered": 29,
-      "universe_new_errors": 1,
-      "universe_error_pdbs": [
-        "9BC4"
-      ]
+      "residues_checked": 13277,
+      "entries": 1261,
+      "snapshot": "20260101",
+      "errors": 28,
+      "structures_with_errors": 15,
+      "error_rate_pct": 0.21
     },
     "ramachandran_paper": {
       "n_clean": 362,
@@ -41,14 +33,13 @@
       ]
     },
     "experimental_validation": {
-      "n_structures": 16,
-      "n_automated_pass": 14,
-      "n_borderline": 2
+      "n_structures": 15,
+      "n_confirmed": 15
     },
     "af3_correction": {
       "detection_recall_pct": 100.0,
       "residual_violation_rate_pct": 0.0,
-      "full_pipeline_ms": 36.7
+      "full_pipeline_ms": 38.3
     }
   },
   "runs": [
@@ -56,37 +47,17 @@
       "id": "d_residue_survey",
       "label": "PDB-wide D-residue survey",
       "source": "repo",
-      "notebook": null,
+      "notebook": "demos/Reproduce_mmCIF_D_Residue_Survey.ipynb",
       "artifacts": [
         "results/d_residue_verification.csv",
         "results/d_residue_verification_summary.json",
         "results/error_classification.json"
       ],
       "metrics": {
-        "residues": 12573,
-        "files": 4623,
-        "errors": 29,
-        "structures": 16
-      }
-    },
-    {
-      "id": "mmcif_reverification",
-      "label": "mmCIF known-error re-verification + universe survey",
-      "source": "repo+colab",
-      "notebook": "demos/Reproduce_mmCIF_D_Residue_Survey.ipynb",
-      "artifacts": [
-        "results/mmcif_d_residue_expansion.csv",
-        "results/mmcif_d_residue_expansion_summary.json",
-        "results/mmcif_only_universe_ids.json"
-      ],
-      "metrics": {
-        "known_structures": 16,
-        "known_errors": 29,
-        "universe_structures": 79,
-        "universe_errors": 1,
-        "universe_error_pdbs": [
-          "9BC4"
-        ]
+        "residues": 13277,
+        "entries": 1261,
+        "errors": 28,
+        "structures": 15
       }
     },
     {
@@ -99,9 +70,8 @@
         "results/experimental_validation_summary.csv"
       ],
       "metrics": {
-        "n_automated_pass": 14,
-        "n_borderline": 2,
-        "n_structures": 16
+        "n_confirmed": 15,
+        "n_structures": 15
       }
     },
     {
@@ -191,49 +161,41 @@
     }
   ],
   "error_taxonomy": {
-    "Stereochem": {
-      "structures": 6,
-      "errors": 6,
-      "pdbs": [
-        "1ABI",
-        "1D7T",
-        "1HHZ",
-        "1XT7",
-        "2RMI",
-        "2W76"
-      ],
-      "description": "Biology unambiguously requires D-stereochemistry; deposited C\u03b1 coordinates show L-configuration"
-    },
-    "CCD-Code": {
-      "structures": 5,
+    "label wrong": {
+      "structures": 9,
       "errors": 18,
       "pdbs": [
+        "1ABI",
         "1BG0",
+        "1HHZ",
+        "1MCB",
         "1OF6",
         "1P52",
+        "2AOU",
         "2ATS",
+        "9BC4"
+      ],
+      "description": "The molecule has the L residue; the coordinates are right and the D code is wrong"
+    },
+    "coordinates wrong": {
+      "structures": 4,
+      "errors": 4,
+      "pdbs": [
+        "1D7T",
+        "1UHG",
+        "1XT7",
+        "2RMI"
+      ],
+      "description": "The molecule has the D residue; the label is right and the model is wrong"
+    },
+    "unresolved": {
+      "structures": 2,
+      "errors": 6,
+      "pdbs": [
+        "2W76",
         "3RIT"
       ],
-      "description": "Non-polymer ligand deposited with D-form CCD code; C\u03b1 coordinates correctly model L-form"
-    },
-    "Mislabel": {
-      "structures": 3,
-      "errors": 3,
-      "pdbs": [
-        "1MCB",
-        "1UHG",
-        "2AOU"
-      ],
-      "description": "Polymer residue in L-protein labeled with D-amino acid code; no biological justification"
-    },
-    "Borderline": {
-      "structures": 2,
-      "errors": 2,
-      "pdbs": [
-        "1KO0",
-        "2H9E"
-      ],
-      "description": "Signed volume below +1.0; near-zero or low magnitude; inconclusive without additional evidence"
+      "description": "The available evidence does not decide between label and coordinates"
     }
   },
   "ramachandran_progression": [

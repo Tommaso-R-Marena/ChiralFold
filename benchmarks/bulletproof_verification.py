@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """
+SUPERSEDED: reports the first D-residue survey, whose counts and error classes were wrong.
+Use benchmarks/archive_chirality/ instead.
+
 BULLETPROOF VERIFICATION OF D-RESIDUE CHIRALITY FINDINGS
 ==========================================================
 

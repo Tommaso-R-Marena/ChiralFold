@@ -1,0 +1,18 @@
+{
+  "snapshot": "20260101",
+  "centres": 2166,
+  "entries": 541,
+  "hand_by_our_test": {
+    "D": 1916,
+    "planar": 249,
+    "not measurable": 1
+  },
+  "names_by_bonds": {
+    "as given": 2165,
+    "CB->C C->CB": 1
+  },
+  "fixed_by_renaming": 1,
+  "entries_with_a_centre_fixed_by_renaming": 1,
+  "outside_polymers": 5,
+  "in_polymers_up_to_30_residues": 87
+}

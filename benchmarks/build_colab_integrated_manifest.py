@@ -24,11 +24,7 @@ def build_manifest() -> dict:
     colab_100 = _load_json(RESULTS / "colab_runs/ramachandran_100struct/ramachandran_100struct_summary.json")
     colab_200 = _load_json(RESULTS / "colab_runs/ramachandran_200struct/ramachandran_200struct_summary.json")
     error_cls = _load_json(RESULTS / "error_classification.json")
-    mmcif = _load_json(RESULTS / "mmcif_d_residue_expansion_summary.json")
-    mmcif_ids = RESULTS / "mmcif_only_universe_ids.json"
-    mmcif_disc = _load_json(mmcif_ids) if mmcif_ids.exists() else {}
-    known = mmcif.get("known_error_cohort") or {}
-    uni = mmcif.get("universe_cohort") or {}
+    history = _load_json(RESULTS / "archive_chirality" / "d_label_history_summary.json")
 
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -45,15 +41,21 @@ def build_manifest() -> dict:
                 "with the chain-ID-fixed n=362 benchmark."
             ),
             "d_residue_survey": (
-                f"PDB-wide survey: {d_survey['checkable_residues']:,} checkable D-residues "
-                f"in {d_survey.get('pdb_files_scanned', 4623):,} files; "
-                f"{d_survey['l_error']} D-label/L-coordinate mismatches in "
-                f"{len(d_survey.get('errors_by_structure', {}))} structures "
-                f"({d_survey['error_rate_pct']}%)."
+                f"All D-amino-acid residues in the {d_survey['snapshot']} PDB snapshot: "
+                f"{d_survey['checkable_residues']:,} checkable residues in "
+                f"{d_survey['entries_surveyed']:,} entries; {d_survey['l_error']} D-label/L-coordinate "
+                f"mismatches in {len(d_survey['errors_by_structure'])} structures "
+                f"({d_survey['error_rate_pct']}%). The wwPDB validation reports already flag "
+                f"{d_survey['l_errors_flagged_by_wwpdb']} of them."
+            ),
+            "d_label_history": (
+                f"Of {history['residues_matched_in_first_copy']:,} D residues released before 2012 and found "
+                f"in their first archived copy, {history['relabelled']} carried another name then."
             ),
             "experimental_validation": (
-                "14/14 non-borderline error structures pass automated RCSB+CCD criteria; "
-                "2 borderline (1KO0, 2H9E) require manual review."
+                f"{exp_val['n_confirmed']}/{exp_val['n_structures']} mismatch structures confirmed against the "
+                "CCD's own coordinates and the wwPDB validation report. This confirms the mismatch, "
+                "not which side (label or coordinates) is wrong."
             ),
             "af3_correction": (
                 "Synthetic AF3-mimetic benchmark: 100% detection and correction of "
@@ -64,29 +66,15 @@ def build_manifest() -> dict:
                 "formal/chirality_nogo/ (Aristotle / Harmonic): distance-only "
                 "representations cannot recover signed orientation; lake build clean."
             ),
-            "mmcif_reverification": (
-                f"Native mmCIF: known-error cohort recovers {known.get('n_errors', 29)}/29 "
-                f"mismatches; live mmCIF-only universe "
-                f"({mmcif_disc.get('n_mmcif_only', uni.get('n_structures_requested', '?'))} entries) "
-                f"adds {uni.get('n_errors', 0)} new error(s) "
-                f"{uni.get('error_pdbs', [])} "
-                f"(demos/Reproduce_mmCIF_D_Residue_Survey.ipynb)."
-            ),
         },
         "headline_metrics": {
             "d_residue_survey": {
                 "residues_checked": d_survey["checkable_residues"],
-                "pdb_files": d_survey.get("pdb_files_scanned", 4616),
+                "entries": d_survey["entries_surveyed"],
+                "snapshot": d_survey["snapshot"],
                 "errors": d_survey["l_error"],
-                "structures_with_errors": len(d_survey.get("errors_by_structure", {})),
+                "structures_with_errors": len(d_survey["errors_by_structure"]),
                 "error_rate_pct": d_survey["error_rate_pct"],
-            },
-            "mmcif_universe": {
-                "n_mmcif_only": mmcif_disc.get("n_mmcif_only"),
-                "n_universe_entries": mmcif_disc.get("n_universe_entries"),
-                "known_errors_recovered": known.get("n_errors", 29),
-                "universe_new_errors": uni.get("n_errors", 0),
-                "universe_error_pdbs": uni.get("error_pdbs", []),
             },
             "ramachandran_paper": {
                 "n_clean": chainfix["n_success_clean"],
@@ -96,8 +84,7 @@ def build_manifest() -> dict:
             },
             "experimental_validation": {
                 "n_structures": exp_val["n_structures"],
-                "n_automated_pass": exp_val["n_automated_pass"],
-                "n_borderline": exp_val["n_borderline"],
+                "n_confirmed": exp_val["n_confirmed"],
             },
             "af3_correction": {
                 "detection_recall_pct": af3["aggregate_detection_recall_pct"],
@@ -113,7 +100,7 @@ def build_manifest() -> dict:
                 "id": "d_residue_survey",
                 "label": "PDB-wide D-residue survey",
                 "source": "repo",
-                "notebook": None,
+                "notebook": "demos/Reproduce_mmCIF_D_Residue_Survey.ipynb",
                 "artifacts": [
                     "results/d_residue_verification.csv",
                     "results/d_residue_verification_summary.json",
@@ -121,27 +108,9 @@ def build_manifest() -> dict:
                 ],
                 "metrics": {
                     "residues": d_survey["checkable_residues"],
-                    "files": d_survey.get("pdb_files_scanned", 4623),
+                    "entries": d_survey["entries_surveyed"],
                     "errors": d_survey["l_error"],
-                    "structures": 16,
-                },
-            },
-            {
-                "id": "mmcif_reverification",
-                "label": "mmCIF known-error re-verification + universe survey",
-                "source": "repo+colab",
-                "notebook": "demos/Reproduce_mmCIF_D_Residue_Survey.ipynb",
-                "artifacts": [
-                    "results/mmcif_d_residue_expansion.csv",
-                    "results/mmcif_d_residue_expansion_summary.json",
-                    "results/mmcif_only_universe_ids.json",
-                ],
-                "metrics": {
-                    "known_structures": known.get("n_structures", 16),
-                    "known_errors": known.get("n_errors", 29),
-                    "universe_structures": uni.get("n_structures_requested"),
-                    "universe_errors": uni.get("n_errors", 0),
-                    "universe_error_pdbs": uni.get("error_pdbs", []),
+                    "structures": len(d_survey["errors_by_structure"]),
                 },
             },
             {
@@ -154,8 +123,7 @@ def build_manifest() -> dict:
                     "results/experimental_validation_summary.csv",
                 ],
                 "metrics": {
-                    "n_automated_pass": exp_val["n_automated_pass"],
-                    "n_borderline": exp_val["n_borderline"],
+                    "n_confirmed": exp_val["n_confirmed"],
                     "n_structures": exp_val["n_structures"],
                 },
             },

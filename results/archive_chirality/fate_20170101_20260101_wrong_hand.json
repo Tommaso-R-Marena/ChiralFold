@@ -1,0 +1,22 @@
+{
+  "baseline": "20170101",
+  "latest": "20260101",
+  "problem": "WRONG HAND",
+  "centres": 1846,
+  "entries": 458,
+  "reports_without_entry_left_out": [],
+  "centre_outcomes": {
+    "still flagged": 1826,
+    "not measurable": 18,
+    "still wrong": 1,
+    "coordinates corrected": 1
+  },
+  "still_flagged_measured": 1825,
+  "still_flagged_wrong_hand_by_our_test": 1608,
+  "still_flagged_too_flat_by_our_test": 217,
+  "entries_with_no_centre_fixed": 452,
+  "entries_with_some_centres_fixed": 1,
+  "entries_with_nothing_left_wrong": 5,
+  "entries_withdrawn": 0,
+  "new_in_latest_among_baseline_entries": 12
+}

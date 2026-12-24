@@ -1,23 +1,46 @@
 {
-  "description": "Independent D-amino acid chirality verification using signed tetrahedron volume",
-  "method": "signed_volume = dot(N-CA, cross(C-CA, CB-CA)). Negative = D, Positive = L.",
-  "code_used": "numpy only, no ChiralFold",
-  "pdb_files_scanned": 4623,
-  "files_with_d_aa": 1209,
-  "total_d_residues": 12574,
-  "checkable_residues": 12573,
-  "incomplete_residues": 1,
-  "d_correct": 12544,
-  "l_error": 29,
-  "flat_ambiguous": 0,
-  "error_rate_pct": 0.23,
+  "description": "Hand of every D-amino-acid residue in one dated copy of the PDB",
+  "method": "V = (N-CA) . [(C-CA) x (CB-CA)]; V < -1 D, V > 1 L, otherwise too flat to call",
+  "code_used": "numpy and gemmi; no ChiralFold",
+  "snapshot": "20260101",
+  "entries_listed": 1348,
+  "entries_surveyed": 1261,
+  "entries_not_in_snapshot": 72,
+  "entries_without_modelled_d_residue": [
+    "1HBT",
+    "2JND",
+    "2NYQ",
+    "2X3T",
+    "3APR",
+    "6ECD",
+    "6MQU",
+    "6TCH",
+    "9V8D",
+    "9V8G",
+    "9V8H",
+    "9X2Q",
+    "9X2U",
+    "9X2W",
+    "9X2Y"
+  ],
+  "total_d_residues": 13279,
+  "checkable_residues": 13277,
+  "incomplete_residues": 2,
+  "d_correct": 13233,
+  "l_error": 28,
+  "too_flat": 16,
+  "error_rate_pct": 0.21,
+  "wwpdb_flags_on_these_residues": {
+    "WRONG HAND": 28,
+    "PLANAR": 7
+  },
+  "l_errors_flagged_by_wwpdb": 28,
   "errors": [
     {
       "pdb_id": "1ABI",
       "chain": "I",
       "resnum": 56,
       "resname": "DPN",
-      "one_letter": "F",
       "signed_volume": 2.4884
     },
     {
@@ -25,7 +48,6 @@
       "chain": "A",
       "resnum": 403,
       "resname": "DAR",
-      "one_letter": "R",
       "signed_volume": 2.5832
     },
     {
@@ -33,31 +55,20 @@
       "chain": "A",
       "resnum": 4,
       "resname": "DTY",
-      "one_letter": "Y",
-      "signed_volume": 1.8491
+      "signed_volume": 1.9367
     },
     {
       "pdb_id": "1HHZ",
       "chain": "E",
       "resnum": 1,
       "resname": "DAL",
-      "one_letter": "A",
-      "signed_volume": 2.7037
-    },
-    {
-      "pdb_id": "1KO0",
-      "chain": "A",
-      "resnum": 542,
-      "resname": "DLY",
-      "one_letter": "K",
-      "signed_volume": 0.1156
+      "signed_volume": 2.6959
     },
     {
       "pdb_id": "1MCB",
       "chain": "P",
       "resnum": 3,
       "resname": "DHI",
-      "one_letter": "H",
       "signed_volume": 2.5975
     },
     {
@@ -65,7 +76,6 @@
       "chain": "A",
       "resnum": 1370,
       "resname": "DTY",
-      "one_letter": "Y",
       "signed_volume": 2.5687
     },
     {
@@ -73,7 +83,6 @@
       "chain": "B",
       "resnum": 1370,
       "resname": "DTY",
-      "one_letter": "Y",
       "signed_volume": 2.611
     },
     {
@@ -81,7 +90,6 @@
       "chain": "C",
       "resnum": 1371,
       "resname": "DTY",
-      "one_letter": "Y",
       "signed_volume": 2.5737
     },
     {
@@ -89,7 +97,6 @@
       "chain": "D",
       "resnum": 1370,
       "resname": "DTY",
-      "one_letter": "Y",
       "signed_volume": 2.6275
     },
     {
@@ -97,7 +104,6 @@
       "chain": "E",
       "resnum": 1370,
       "resname": "DTY",
-      "one_letter": "Y",
       "signed_volume": 2.5884
     },
     {
@@ -105,7 +111,6 @@
       "chain": "F",
       "resnum": 1370,
       "resname": "DTY",
-      "one_letter": "Y",
       "signed_volume": 2.5288
     },
     {
@@ -113,7 +118,6 @@
       "chain": "G",
       "resnum": 1369,
       "resname": "DTY",
-      "one_letter": "Y",
       "signed_volume": 2.5144
     },
     {
@@ -121,7 +125,6 @@
       "chain": "H",
       "resnum": 1369,
       "resname": "DTY",
-      "one_letter": "Y",
       "signed_volume": 2.6691
     },
     {
@@ -129,7 +132,6 @@
       "chain": "A",
       "resnum": 403,
       "resname": "DAR",
-      "one_letter": "R",
       "signed_volume": 2.5364
     },
     {
@@ -137,7 +139,6 @@
       "chain": "D",
       "resnum": 164,
       "resname": "DSN",
-      "one_letter": "S",
       "signed_volume": 2.2136
     },
     {
@@ -145,7 +146,6 @@
       "chain": "A",
       "resnum": 3,
       "resname": "DSG",
-      "one_letter": "N",
       "signed_volume": 2.5501
     },
     {
@@ -153,7 +153,6 @@
       "chain": "A",
       "resnum": 248,
       "resname": "DCY",
-      "one_letter": "C",
       "signed_volume": 2.6722
     },
     {
@@ -161,7 +160,6 @@
       "chain": "A",
       "resnum": 3001,
       "resname": "DLY",
-      "one_letter": "K",
       "signed_volume": 2.5854
     },
     {
@@ -169,7 +167,6 @@
       "chain": "A",
       "resnum": 3002,
       "resname": "DLY",
-      "one_letter": "K",
       "signed_volume": 2.5778
     },
     {
@@ -177,31 +174,20 @@
       "chain": "A",
       "resnum": 3003,
       "resname": "DLY",
-      "one_letter": "K",
       "signed_volume": 2.5571
-    },
-    {
-      "pdb_id": "2H9E",
-      "chain": "S",
-      "resnum": 1,
-      "resname": "DTY",
-      "one_letter": "Y",
-      "signed_volume": 0.5642
     },
     {
       "pdb_id": "2RMI",
       "chain": "A",
       "resnum": 12,
       "resname": "DPN",
-      "one_letter": "F",
-      "signed_volume": 2.6259
+      "signed_volume": 2.6365
     },
     {
       "pdb_id": "2W76",
       "chain": "C",
       "resnum": 3,
       "resname": "DSN",
-      "one_letter": "S",
       "signed_volume": 2.3283
     },
     {
@@ -209,7 +195,6 @@
       "chain": "A",
       "resnum": 364,
       "resname": "DLY",
-      "one_letter": "K",
       "signed_volume": 2.7548
     },
     {
@@ -217,7 +202,6 @@
       "chain": "B",
       "resnum": 362,
       "resname": "DLY",
-      "one_letter": "K",
       "signed_volume": 2.4824
     },
     {
@@ -225,7 +209,6 @@
       "chain": "C",
       "resnum": 362,
       "resname": "DLY",
-      "one_letter": "K",
       "signed_volume": 2.4182
     },
     {
@@ -233,7 +216,6 @@
       "chain": "D",
       "resnum": 364,
       "resname": "DLY",
-      "one_letter": "K",
       "signed_volume": 2.7681
     },
     {
@@ -241,20 +223,27 @@
       "chain": "E",
       "resnum": 363,
       "resname": "DLY",
-      "one_letter": "K",
       "signed_volume": 2.4892
+    },
+    {
+      "pdb_id": "9BC4",
+      "chain": "E",
+      "resnum": 4,
+      "resname": "DLE",
+      "signed_volume": 2.8173
     }
   ],
   "errors_by_type": {
-    "DTY": 10,
-    "DLY": 9,
+    "DTY": 9,
+    "DLY": 8,
     "DPN": 2,
     "DAR": 2,
     "DSN": 2,
     "DAL": 1,
     "DHI": 1,
     "DSG": 1,
-    "DCY": 1
+    "DCY": 1,
+    "DLE": 1
   },
   "errors_by_structure": {
     "1OF6": 8,
@@ -264,14 +253,13 @@
     "1BG0": 1,
     "1D7T": 1,
     "1HHZ": 1,
-    "1KO0": 1,
     "1MCB": 1,
     "1P52": 1,
     "1UHG": 1,
     "1XT7": 1,
     "2AOU": 1,
-    "2H9E": 1,
     "2RMI": 1,
-    "2W76": 1
+    "2W76": 1,
+    "9BC4": 1
   }
 }

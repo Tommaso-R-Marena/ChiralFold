@@ -1,0 +1,16 @@
+pdb_id,residues,n_residues,label_in_first_copy,label_now,label_changed_between,verdict,label_dates_from,evidence,doi
+1ABI,I56,1,PHE,DPN,2009-03..2010-01,label wrong,later relabelling,"Hirulog 3 has D-Phe only at position 1 (I1, correctly D). I56 lies in the hirudin tail (GD-F-EEIPEEYL), which is all L.",10.1021/bi00162a004
+1BG0,A403,1,DAR,DAR,,label wrong,first archived copy,Arginine kinase transition-state complex; the substrate is L-arginine.,10.1073/pnas.95.15.8449
+1HHZ,E1,1,ALA,DAL,2011-07..2012-01,label wrong,later relabelling,"Cell-wall pentapeptide L-Ala-D-iGlu-L-Lys-D-Ala-D-Ala. E1 is the N-terminal L-Ala; the two D-Ala (E4, E5) are correctly D.",10.1016/S0022-2836(02)00146-8
+1MCB,P3,1,HIS,DHI,2009-03..2010-01,label wrong,later relabelling,The entry names the peptide N-acetyl-L-Gln-D-Phe-L-His-D-Pro; residue 3 is L-His.,10.1002/prot.340160304
+1OF6,A1370;B1370;C1371;D1370;E1370;F1370;G1369;H1369,8,DTY,DTY,,label wrong,first archived copy,Tyrosine-regulated DAHP synthase; the bound feedback inhibitor is L-tyrosine.,
+1P52,A403,1,DAR,DAR,,label wrong,first archived copy,Arginine kinase mutant with the same L-arginine substrate as 1BG0.,10.1074/jbc.M212931200
+2AOU,A248,1,CEA,DCY,2007-07..2008-01,label wrong,later relabelling,"Histamine methyltransferase Cys248, first modelled as S-hydroxycysteine; UniProt P50135 has Cys here. Chain B was renamed CYS.",10.1016/j.jmb.2005.08.040
+2ATS,A3001;A3002;A3003,3,DLY,DLY,,label wrong,first archived copy,"The entry title says (S)-lysine, which is L-lysine.",
+9BC4,E4,1,DLE,DLE,,label wrong,first archived copy,"Inhibitor HB-225 was synthesised from Fmoc-Leu-OH, that is L-leucine.",10.1073/pnas.2407066121
+1D7T,A4,1,DTY,DTY,,coordinates wrong,first archived copy,"Engineered contryphan [D-Tyr4, Asn5, Lys7]contryphan-R: D-Tyr4 is intended.",10.1002/1097-0282(200009)54:3<173::AID-BIP30>3.0.CO;2-A
+1UHG,D164,1,DSN,DSN,,coordinates wrong,first archived copy,"S-ovalbumin: Ser164, Ser236 and Ser320 are D in the paper. 11 of the 12 copies are modelled D; only D164 is not.",10.1074/jbc.M305926200
+1XT7,A3,1,ASN,DSG,2011-07..2012-01,coordinates wrong,later relabelling,Daptomycin residue 3 was thought to be L-Asn at deposition (2004) and shown to be D-Asn in 2005. The archive updated the label; the coordinates still show L.,10.1099/mic.0.27757-0
+2RMI,A12,1,DPN,DPN,,coordinates wrong,first archived copy,Astressin contains D-Phe12 by design.,10.1002/bip.20818
+2W76,C3,1,SDB,DSN,2011-07..2012-01,unresolved,later relabelling,Pyoverdine residue first modelled as a fused Ser-Dab component; the archive's reference dictionary (PRD_000725) gives D-Ser. We found no independent statement of its hand.,10.1111/j.1365-2958.2009.06721.x
+3RIT,A364;B362;C362;D364;E363,5,DLY,DLY,,unresolved,first archived copy,Dipeptide epimerase with L-Arg-D-Lys per the entry title. The enzyme interconverts the two hands of this centre and all five copies are modelled L.,10.1073/pnas.1112081109

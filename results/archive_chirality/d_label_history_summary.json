@@ -1,0 +1,84 @@
+{
+  "released_before": "2012-01-01",
+  "entries": 388,
+  "residues": 2046,
+  "residues_matched_in_first_copy": 2002,
+  "relabelled": 141,
+  "relabelled_entries": 61,
+  "relabelled_from_parent_L_name": 129,
+  "relabelled_from_parent_L_name_entries": 54,
+  "relabelled_calls": {
+    "D": 135,
+    "L": 6
+  },
+  "from_parent_L_name_calls": {
+    "D": 125,
+    "L": 4
+  },
+  "change_windows": {
+    "20090316..20100104": 77,
+    "20110707..20120102": 53,
+    "20070731..20080107": 10,
+    "undated": 1
+  },
+  "L_coordinates_relabelled": [
+    {
+      "pdb_id": "1ABI",
+      "chain": "I",
+      "resnum": "56",
+      "name_first": "PHE",
+      "resname": "DPN",
+      "changed_between": "20090316..20100104"
+    },
+    {
+      "pdb_id": "1HHZ",
+      "chain": "E",
+      "resnum": "1",
+      "name_first": "ALA",
+      "resname": "DAL",
+      "changed_between": "20110707..20120102"
+    },
+    {
+      "pdb_id": "1MCB",
+      "chain": "P",
+      "resnum": "3",
+      "name_first": "HIS",
+      "resname": "DHI",
+      "changed_between": "20090316..20100104"
+    },
+    {
+      "pdb_id": "1XT7",
+      "chain": "A",
+      "resnum": "3",
+      "name_first": "ASN",
+      "resname": "DSG",
+      "changed_between": "20110707..20120102"
+    },
+    {
+      "pdb_id": "2AOU",
+      "chain": "A",
+      "resnum": "248",
+      "name_first": "CEA",
+      "resname": "DCY",
+      "changed_between": "20070731..20080107"
+    },
+    {
+      "pdb_id": "2W76",
+      "chain": "C",
+      "resnum": "3",
+      "name_first": "SDB",
+      "resname": "DSN",
+      "changed_between": "20110707..20120102"
+    }
+  ],
+  "L_coordinates_same_label_since_first_copy": [
+    "1BG0",
+    "1D7T",
+    "1OF6",
+    "1P52",
+    "1UHG",
+    "2ATS",
+    "2RMI",
+    "3RIT"
+  ]
+}

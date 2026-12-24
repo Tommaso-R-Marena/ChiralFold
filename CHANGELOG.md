@@ -1,5 +1,53 @@
 # Changelog
 
+## [Unreleased]
+
+### Corrected — the D-residue survey
+
+The survey published with v3.6.0 and earlier (12,573 residues, 29 errors in 16
+structures) was wrong in several ways and is replaced.
+
+- It read whatever files were in a working directory. 352 residues came from
+  ChiralFold's own mirror-image output, 24 rows were counted twice, and entries
+  without a legacy-format file were missing.
+- It counted two centres that are too flat to assign (1KO0, 2H9E) as errors.
+- Its explanation of the errors was wrong for several entries, and the "14/14
+  validated" check could not fail.
+- The new survey reads every entry with a D-amino-acid code in the 1 January 2026
+  archive copy: 13,277 residues, 28 with L coordinates in 15 entries (0.21%). The
+  wwPDB validation reports flag all 28 already.
+- For 18 of the 28 the label is wrong and for 4 the coordinates; 6 are unresolved
+  (`results/archive_chirality/mismatch_origins.csv`).
+
+### Added
+
+- Archive-wide results: new wrong-hand L residues became rare around 2010 (0.63% of X-ray
+  entries deposited in 2006-2009, 0.04% in 2010-2013), and 3 of the 576 centres flagged in
+  December 2014 had been corrected by January 2026.
+- `benchmarks/archive_chirality/`: reads the wwPDB validation reports of dated archive
+  copies, follows each flagged centre over time, traces D labels to the first archived
+  copy, and compares ChiralFold with the wwPDB flags.
+- `benchmarks/af3_correction_geometry.py`: measures what the AF3 correction does to
+  neighbouring angles.
+
+### Changed
+
+- The *Bioinformatics* manuscript is rewritten around the new results. Withdrawn claims:
+  "first" or "only" audit, errors "invisible" to existing tools, ">91% coverage", six
+  genuine stereochemistry errors, and the statistics on deposition year and clustering.
+- Documentation of `correct_af3_output` now says that it moves only Cα (about 1 Å), which
+  distorts the neighbouring peptide angles. The code is unchanged. Refine the output.
+
+### Removed
+
+- `benchmarks/independent_d_residue_verification.py`, `classify_d_errors.py`,
+  `mmcif_d_residue_expansion.py` and their outputs, which produced the old numbers.
+
+### Known issue
+
+- The auditor guesses the expected hand of a residue name it does not know from the
+  record type, so it can report correct modified L residues (CSO, KCX, …) as wrong.
+
 ## [3.6.0] - 2026-07-31
 
 Correctness and performance release. No published survey number changes: the
