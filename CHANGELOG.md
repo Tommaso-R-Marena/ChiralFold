@@ -56,12 +56,17 @@ release (`python benchmarks/reproduce_d_residue_errors.py` → PASS).
 - **Residues modelled only as altloc B/C vanished.** The per-atom accept-list
   `{' ', 'A', '1'}` deleted every atom of such residues, and where alternates did
   exist it could keep the minority conformer or mix atoms from different
-  alternates within one residue. Selection is now per residue by summed
-  occupancy. Scope measured in `results/altloc_policy_sensitivity.json`:
-  12/13 corpus structures are bit-identical, and **Ramachandran outlier
-  percentages are unchanged on every structure**, including the one with a
-  majority-B conformer. `_pdbio.select_altlocs(policy="legacy")` reproduces the
-  old behaviour so the effect on any number can be measured, not argued.
+  alternates within one residue. Residues whose alternates touch (heavy atoms
+  within 3.2 Å) now take one common label, the one with the highest summed
+  occupancy. Choosing residue by residue is not enough: it joins bonded
+  neighbours from different conformers (5E7B 26/27, C–N 2.24 Å) and superimposes
+  ligands that share a site (8GEW `J1W`/`OLA`, clashscore 11 → 102). A ligand
+  absent from the chosen conformer is left out; polymer residues never are.
+  Scope: 12/13 repository structures are bit-identical, and across the 363
+  structures of the wwPDB calibration the Ramachandran outlier percentage changes
+  on 3 (see *Changed — calibration* below).
+  `_pdbio.select_altlocs(policy="legacy")` reproduces the old behaviour so the
+  effect on any number can be measured, not argued.
 - **Insertion codes collided in `interface_scorer`.** De-duplication keyed on
   `(chain, resseq, name)` merged residues 47 and 47A.
 - **Salt bridges were measured Cα–Cα at 4 Å**, a distance essentially never
@@ -73,6 +78,16 @@ release (`python benchmarks/reproduce_d_residue_errors.py` → PASS).
   `"O5'` and matched nothing downstream.
 - **`_random_patterns` could return fewer patterns than requested.** Rejection
   sampling gave up after `20 × n_samples` attempts; sampling is now exact.
+
+### Changed — calibration
+
+- **wwPDB Ramachandran calibration re-audited with v3.6.0** on the same 363
+  structures: *n* = 362, Spearman ρ 0.521 → 0.524, Pearson r 0.853 → 0.854. The
+  outlier percentage changes on 3 structures (2P86, 3AFB, 8SH9), all because of
+  the alternate-location change; with `policy="legacy"` every audit value is
+  identical to v3.5.1. → `results/ramachandran_363struct_v360_summary.json`.
+- **MolProbity head-to-head regenerated** (31 of the 48 structures are under the
+  script's size limit): panel mean clashscore 27.35 → 27.44.
 
 ### Changed — performance
 
@@ -130,7 +145,9 @@ Reproduce with `python benchmarks/compare_baseline_performance.py --baseline v3.
   any git revision via a throwaway worktree → `results/performance_comparison.json`.
 - `benchmarks/altloc_policy_sensitivity.py` — measures the audit-level effect of
   the alternate-location policy change → `results/altloc_policy_sensitivity.json`.
-- `tests/test_regressions_v360.py` — 38 regression tests, one per defect above,
+- `benchmarks/expand_ramachandran_benchmark.py --ids-from CSV` — re-audits the
+  structures of an earlier run, so a code change can be told apart from PDB growth.
+- `tests/test_regressions_v360.py` — 45 regression tests covering the defects above,
   plus scalar-vs-batched equivalence for every vectorised kernel.
 - `auditor.backbone_dihedrals`, `auditor.CHIRALITY_PLANAR_EPS`,
   `auditor.CLASH_OVERLAP_CUTOFF`, `ramachandran.classify_regions`, and
@@ -139,17 +156,6 @@ Reproduce with `python benchmarks/compare_baseline_performance.py --baseline v3.
   `max_pairwise_distance_error` — the *checkable* content of the isometry claim,
   where the pre-existing `rmsd_to_ideal_mirror` compares a reflection with itself
   and is 0 by construction.
-
-### Known limitations
-
-- The wwPDB Ramachandran calibration (*n* = 362) and the 48-structure MolProbity
-  head-to-head download their inputs from RCSB and were not re-run in this
-  release (no network in the release environment). Their inputs are not cached in
-  the repository. The φ/ψ computation is bit-identical to v3.5.1, and the
-  alternate-location change is shown above to leave Ramachandran outlier
-  percentages unchanged across the repository corpus, so no change is expected;
-  re-run `benchmarks/expand_ramachandran_benchmark.py` and
-  `benchmarks/molprobity_comparison.py` with network access to confirm.
 
 ## Unreleased
 

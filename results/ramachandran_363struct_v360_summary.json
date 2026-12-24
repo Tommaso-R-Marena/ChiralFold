@@ -1,0 +1,44 @@
+{
+  "n_structures": 363,
+  "n_success": 363,
+  "n_planned": 363,
+  "n_failures": 0,
+  "failures": [],
+  "spearman_rho": 0.5137269156607979,
+  "spearman_p_value": 7.750673939267225e-26,
+  "spearman_p": 7.750673939267225e-26,
+  "spearman_rho_ci95": [
+    0.4161855272292508,
+    0.598299893289881
+  ],
+  "pearson_r": 0.32994847580614445,
+  "pearson_p_value": 1.1477749949478502e-10,
+  "pearson_p": 1.1477749949478502e-10,
+  "pearson_r_ci95": [
+    0.13437876140068203,
+    0.9059306027694272
+  ],
+  "bootstrap_n_iter": 2000,
+  "chiralfold_mean_outlier_pct": 0.778732782369146,
+  "wwpdb_mean_outlier_pct": 1.1041046831955923,
+  "seed": 20260612,
+  "note": "Expanded benchmark via benchmarks/expand_ramachandran_benchmark.py. Structures taken from ramachandran_279struct_chainfix_comparison.csv. See the *_comparison.csv for the per-structure data.",
+  "n_success_clean": 362,
+  "excluded_entries": [
+    "5M2K"
+  ],
+  "spearman_rho_clean": 0.5236113520622081,
+  "spearman_p_clean": 7.108311970435172e-27,
+  "spearman_rho_ci95_clean": [
+    0.42644366331165506,
+    0.6064793540015372
+  ],
+  "pearson_r_clean": 0.8535719995338693,
+  "pearson_p_clean": 5.569906144262231e-104,
+  "pearson_r_ci95_clean": [
+    0.71727084793773,
+    0.91733874299029
+  ],
+  "chiralfold_mean_outlier_pct_clean": 0.7808839779005523,
+  "wwpdb_mean_outlier_pct_clean": 0.8309116022099446
+}

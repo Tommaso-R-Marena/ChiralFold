@@ -8,12 +8,12 @@
     "wwpdb_clash": 1.15,
     "cf_rama_outlier": 0.0,
     "cf_rama_favored": 88.64,
-    "cf_clash": 3.06,
+    "cf_clash": 6.12,
     "cf_planarity": 75.56,
     "cf_chirality": 100.0,
-    "cf_score": 87.8,
-    "cf_bl_rmsd": 0.01093,
-    "time": 0.017029523849487305
+    "cf_score": 85.5,
+    "cf_bl_rmsd": 0.01094,
+    "time": 0.01303410530090332
   },
   {
     "pdb_id": "2VB1",
@@ -24,12 +24,12 @@
     "wwpdb_clash": 6.17,
     "cf_rama_outlier": 0.0,
     "cf_rama_favored": 93.7,
-    "cf_clash": 9.5,
-    "cf_planarity": 69.53,
+    "cf_clash": 8.55,
+    "cf_planarity": 70.31,
     "cf_chirality": 100.0,
-    "cf_score": 82.3,
-    "cf_bl_rmsd": 0.01571,
-    "time": 0.046675920486450195
+    "cf_score": 83.2,
+    "cf_bl_rmsd": 0.01581,
+    "time": 0.03173542022705078
   },
   {
     "pdb_id": "1US0",
@@ -45,7 +45,7 @@
     "cf_chirality": 100.0,
     "cf_score": 83.2,
     "cf_bl_rmsd": 0.01172,
-    "time": 0.10789775848388672
+    "time": 0.0437932014465332
   },
   {
     "pdb_id": "2OL9",
@@ -61,7 +61,7 @@
     "cf_chirality": 100.0,
     "cf_score": 86.5,
     "cf_bl_rmsd": 0.00761,
-    "time": 0.001825571060180664
+    "time": 0.0023484230041503906
   },
   {
     "pdb_id": "3NIR",
@@ -77,7 +77,7 @@
     "cf_chirality": 100.0,
     "cf_score": 76.2,
     "cf_bl_rmsd": 0.01265,
-    "time": 0.015280723571777344
+    "time": 0.011323213577270508
   },
   {
     "pdb_id": "1CRN",
@@ -93,7 +93,7 @@
     "cf_chirality": 100.0,
     "cf_score": 86.5,
     "cf_bl_rmsd": 0.02129,
-    "time": 0.013499021530151367
+    "time": 0.006468772888183594
   },
   {
     "pdb_id": "2LZM",
@@ -109,7 +109,7 @@
     "cf_chirality": 100.0,
     "cf_score": 82.5,
     "cf_bl_rmsd": 0.01869,
-    "time": 0.051535844802856445
+    "time": 0.023017168045043945
   },
   {
     "pdb_id": "3WBM",
@@ -125,7 +125,7 @@
     "cf_chirality": 100.0,
     "cf_score": 79.9,
     "cf_bl_rmsd": 0.00448,
-    "time": 0.15993285179138184
+    "time": 0.05929827690124512
   },
   {
     "pdb_id": "4LZT",
@@ -136,12 +136,12 @@
     "wwpdb_clash": 2.46,
     "cf_rama_outlier": 0.0,
     "cf_rama_favored": 94.49,
-    "cf_clash": 8.78,
+    "cf_clash": 7.8,
     "cf_planarity": 73.44,
     "cf_chirality": 100.0,
-    "cf_score": 84.0,
+    "cf_score": 84.7,
     "cf_bl_rmsd": 0.0153,
-    "time": 0.04101252555847168
+    "time": 0.015318155288696289
   },
   {
     "pdb_id": "2QMT",
@@ -157,7 +157,7 @@
     "cf_chirality": 100.0,
     "cf_score": 74.7,
     "cf_bl_rmsd": 0.01782,
-    "time": 0.017739534378051758
+    "time": 0.0070934295654296875
   },
   {
     "pdb_id": "1A6M",
@@ -168,12 +168,12 @@
     "wwpdb_clash": 9.18,
     "cf_rama_outlier": 0.67,
     "cf_rama_favored": 95.3,
-    "cf_clash": 8.74,
+    "cf_clash": 9.53,
     "cf_planarity": 81.33,
     "cf_chirality": 100.0,
-    "cf_score": 85.8,
+    "cf_score": 85.2,
     "cf_bl_rmsd": 0.01529,
-    "time": 0.05127143859863281
+    "time": 0.017844438552856445
   },
   {
     "pdb_id": "4CI0",
@@ -189,7 +189,7 @@
     "cf_chirality": 100.0,
     "cf_score": 75.8,
     "cf_bl_rmsd": 0.01351,
-    "time": 0.3099961280822754
+    "time": 0.17220282554626465
   },
   {
     "pdb_id": "5B3L",
@@ -205,7 +205,7 @@
     "cf_chirality": 100.0,
     "cf_score": 81.2,
     "cf_bl_rmsd": 0.01598,
-    "time": 0.04635000228881836
+    "time": 0.017236948013305664
   },
   {
     "pdb_id": "1UBQ",
@@ -221,7 +221,7 @@
     "cf_chirality": 100.0,
     "cf_score": 83.8,
     "cf_bl_rmsd": 0.01996,
-    "time": 0.02263331413269043
+    "time": 0.007200717926025391
   },
   {
     "pdb_id": "1SHG",
@@ -237,7 +237,7 @@
     "cf_chirality": 100.0,
     "cf_score": 72.7,
     "cf_bl_rmsd": 0.01933,
-    "time": 0.017499208450317383
+    "time": 0.006357908248901367
   },
   {
     "pdb_id": "3IWY",
@@ -253,7 +253,7 @@
     "cf_chirality": 100.0,
     "cf_score": 79.6,
     "cf_bl_rmsd": 0.01611,
-    "time": 0.05944395065307617
+    "time": 0.03235316276550293
   },
   {
     "pdb_id": "1YCR",
@@ -269,7 +269,7 @@
     "cf_chirality": 100.0,
     "cf_score": 82.7,
     "cf_bl_rmsd": 0.00871,
-    "time": 0.031004905700683594
+    "time": 0.011514902114868164
   },
   {
     "pdb_id": "4HHB",
@@ -285,7 +285,7 @@
     "cf_chirality": 100.0,
     "cf_score": 64.7,
     "cf_bl_rmsd": 0.12022,
-    "time": 0.2101750373840332
+    "time": 0.06615996360778809
   },
   {
     "pdb_id": "5HHD",
@@ -294,14 +294,14 @@
     "n_residues": 646,
     "wwpdb_rama_outlier": 1.21,
     "wwpdb_clash": 6.03,
-    "cf_rama_outlier": 0.8,
-    "cf_rama_favored": 93.28,
-    "cf_clash": 17.0,
-    "cf_planarity": 75.51,
+    "cf_rama_outlier": 0.96,
+    "cf_rama_favored": 93.44,
+    "cf_clash": 17.78,
+    "cf_planarity": 75.36,
     "cf_chirality": 100.0,
-    "cf_score": 79.7,
-    "cf_bl_rmsd": 0.00611,
-    "time": 0.2144451141357422
+    "cf_score": 79.1,
+    "cf_bl_rmsd": 0.00617,
+    "time": 0.08043622970581055
   },
   {
     "pdb_id": "2AKE",
@@ -317,7 +317,7 @@
     "cf_chirality": 100.0,
     "cf_score": 82.4,
     "cf_bl_rmsd": 0.0068,
-    "time": 0.17351222038269043
+    "time": 0.09900665283203125
   },
   {
     "pdb_id": "3BLM",
@@ -333,7 +333,7 @@
     "cf_chirality": 100.0,
     "cf_score": 76.5,
     "cf_bl_rmsd": 0.0251,
-    "time": 0.07963252067565918
+    "time": 0.042559146881103516
   },
   {
     "pdb_id": "2HHB",
@@ -349,7 +349,7 @@
     "cf_chirality": 100.0,
     "cf_score": 83.7,
     "cf_bl_rmsd": 0.01716,
-    "time": 0.20813655853271484
+    "time": 0.10380673408508301
   },
   {
     "pdb_id": "3PQR",
@@ -365,7 +365,7 @@
     "cf_chirality": 100.0,
     "cf_score": 77.6,
     "cf_bl_rmsd": 0.00724,
-    "time": 0.11205673217773438
+    "time": 0.061177968978881836
   },
   {
     "pdb_id": "1DKG",
@@ -381,23 +381,23 @@
     "cf_chirality": 100.0,
     "cf_score": 81.3,
     "cf_bl_rmsd": 0.00909,
-    "time": 0.22916913032531738
+    "time": 0.1271224021911621
   },
   {
     "pdb_id": "5PO5",
     "resolution": 1.439,
     "method": "X-RAY DIFFRACTION",
-    "n_residues": 250,
+    "n_residues": 252,
     "wwpdb_rama_outlier": 0.0,
     "wwpdb_clash": 3.84,
     "cf_rama_outlier": 0.0,
     "cf_rama_favored": 97.93,
-    "cf_clash": 8.04,
+    "cf_clash": 7.96,
     "cf_planarity": 87.7,
     "cf_chirality": 100.0,
     "cf_score": 90.4,
     "cf_bl_rmsd": 0.00554,
-    "time": 0.07847452163696289
+    "time": 0.046846628189086914
   },
   {
     "pdb_id": "2JXR",
@@ -413,7 +413,7 @@
     "cf_chirality": 98.98,
     "cf_score": 73.6,
     "cf_bl_rmsd": 0.03154,
-    "time": 0.10374903678894043
+    "time": 0.06087493896484375
   },
   {
     "pdb_id": "1J8B",
@@ -429,7 +429,7 @@
     "cf_chirality": 100.0,
     "cf_score": 80.8,
     "cf_bl_rmsd": 0.01484,
-    "time": 0.02869558334350586
+    "time": 0.01687335968017578
   },
   {
     "pdb_id": "2RVD",
@@ -445,7 +445,7 @@
     "cf_chirality": 100.0,
     "cf_score": 84.2,
     "cf_bl_rmsd": 0.00302,
-    "time": 0.0033445358276367188
+    "time": 0.003931522369384766
   },
   {
     "pdb_id": "7A4M",
@@ -461,7 +461,7 @@
     "cf_chirality": 100.0,
     "cf_score": 88.3,
     "cf_bl_rmsd": 0.0078,
-    "time": 0.07859516143798828
+    "time": 0.04748988151550293
   },
   {
     "pdb_id": "6W41",
@@ -477,7 +477,7 @@
     "cf_chirality": 100.0,
     "cf_score": 79.7,
     "cf_bl_rmsd": 0.00427,
-    "time": 0.1905193328857422
+    "time": 0.11885952949523926
   },
   {
     "pdb_id": "5VOS",
@@ -493,6 +493,6 @@
     "cf_chirality": 100.0,
     "cf_score": 86.4,
     "cf_bl_rmsd": 0.01783,
-    "time": 0.0028955936431884766
+    "time": 0.003534078598022461
   }
 ]

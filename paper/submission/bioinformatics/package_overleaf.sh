@@ -11,7 +11,8 @@ for f in d_residue_verification.csv \
          af3_resource_benchmark.json \
          performance_benchmark.json \
          performance_comparison.json \
-         altloc_policy_sensitivity.json; do
+         altloc_policy_sensitivity.json \
+         molprobity_comparison.json; do
   if [ -f "$REPO_ROOT/results/$f" ]; then
     cp "$REPO_ROOT/results/$f" "data/$f"
   fi
