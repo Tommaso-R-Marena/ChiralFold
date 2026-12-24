@@ -1,3 +1,6 @@
+> **Superseded.** The D-residue counts, error classes and “nobody noticed” claims here are wrong. The current
+> manuscript is in `paper/submission/bioinformatics/`; see `results/DATA_README.md` for what changed.
+
 # Talk Script: "Finding Hidden Errors in the World's Protein Database"
 ## Tommaso R. Marena — University Research Day 2026
 ### 10-Minute Oral Presentation

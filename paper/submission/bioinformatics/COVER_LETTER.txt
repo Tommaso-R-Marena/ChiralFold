@@ -2,19 +2,26 @@ Tommaso R. Marena
 The Catholic University of America
 marena@cua.edu
 
-July 21, 2026
+[date]
 
 Dear Editor,
 
-Please consider our manuscript entitled "ChiralFold: systematic detection of D-amino acid stereochemistry errors in the Protein Data Bank" for publication as an Original Paper in Bioinformatics.
+Please consider the manuscript "Flagged but rarely fixed: origin and fate of chirality errors in the Protein Data Bank" for publication as an Original Paper in Bioinformatics.
 
-D-amino acids are increasingly important in therapeutics and natural-product structural biology, yet no systematic audit of deposited D-residue stereochemistry has been reported, and MolProbity does not flag D-label/L-coordinate mismatches. We verified 12,573 D-residues across 4,623 PDB files and identified 29 annotation errors in 16 structures, classified as genuine stereochemistry errors, CCD-code misassignments, or polymer mislabels. We introduce ChiralFold, a pip-installable auditor calibrated against wwPDB on 362 era-representative structures (Ramachandran Spearman rho = 0.52), with AF3 chirality correction and machine-checked Lean 4 proofs establishing that distance-only models cannot determine chirality sign.
+It is known that some PDB entries contain residues of the wrong hand, and the wwPDB validation reports list them. This manuscript asks two questions that have not been studied: where such errors come from, and what happens to them after they are flagged. I analysed every validation report in three dated copies of the archive (December 2014, January 2017 and January 2026) and followed each flagged residue.
 
-This work fits Bioinformatics's scope in computational structural biology and open software: code is on PyPI (chiralfold 3.6.0), Docker (GHCR), and GitHub with automated tests, Colab notebooks, a Hugging Face Space (Light/Dark theme; optional RCSB and AlphaFold DB fetch; PDB/mmCIF/FASTA inputs; download-only—no embedded AF2/Boltz/AF3 inference), full reproduction scripts, and archived benchmark outputs. The PDB survey motivates a concrete wwPDB deposition recommendation testable with one cross product per residue.
+The main findings are:
 
-We can provide a list of suggested reviewers upon request. Candidates with expertise in PDB validation (MolProbity/wwPDB), D-peptide stereochemistry, or macromolecular deposition pipelines would be appropriate. We have no conflicts of interest with editorial board members.
+- New errors became rare around 2010. The share of X-ray entries with a wrong-hand L residue fell from 0.63% (deposited 2006-2009) to 0.04% (2010-2013), at all three wwPDB processing sites.
+- Released errors are almost never corrected. Of 576 centres flagged in December 2014, three had been corrected by January 2026.
+- Of 13,277 D-labelled residues, 28 have L coordinates. For 18 of them the label is wrong and the model is right.
+- Six of the contradictory labels were added by later clean-ups of the archive.
 
-The manuscript has not been published elsewhere and is not under consideration by another journal. All authors approve this submission.
+The practical message is that validation reports inform readers but do not repair the archive, and that many wrong D labels could be corrected by the archive itself under its existing policy. The paper names the entries concerned and gives the evidence for each.
+
+The work also describes ChiralFold, an open Python package (MIT licence, on PyPI and GitHub) that runs the same check on files outside the archive. All tables and scripts needed to reproduce the results are in the public repository.
+
+The manuscript has not been published elsewhere and is not under consideration by another journal. I have no conflicts of interest.
 
 Sincerely,
 

@@ -12,9 +12,11 @@ for f in d_residue_verification.csv \
          performance_benchmark.json \
          performance_comparison.json \
          altloc_policy_sensitivity.json \
-         molprobity_comparison.json; do
+         molprobity_comparison.json \
+         archive_chirality/mismatch_origins.csv \
+         archive_chirality/wrong_hand_by_year_method_20260101.csv; do
   if [ -f "$REPO_ROOT/results/$f" ]; then
-    cp "$REPO_ROOT/results/$f" "data/$f"
+    cp "$REPO_ROOT/results/$f" "data/$(basename "$f")"
   fi
 done
 
@@ -37,13 +39,13 @@ zip -r "$ZIP" \
   figures/generate_figures.py \
   data/af3_resource_benchmark.json \
   data/altloc_policy_sensitivity.json \
-  data/ccd_code_coverage_summary.csv \
   data/d_residue_verification.csv \
-  data/error_table_verified.csv \
+  data/mismatch_origins.csv \
   data/molprobity_comparison.json \
   data/performance_benchmark.json \
   data/performance_comparison.json \
   data/ramachandran_279struct_chainfix_comparison.csv \
+  data/wrong_hand_by_year_method_20260101.csv \
   README_SUBMISSION.md \
   OVERLEAF.md
 

@@ -28,6 +28,10 @@
 
 \maketitle
 
+\begin{center}
+\fbox{\parbox{0.9\textwidth}{\textbf{Superseded.} The D-residue counts, error classes and statistics in this version are wrong, and so are the statements that this was the first audit and that existing validators miss these errors. Please use \texttt{paper/submission/bioinformatics/}.}}
+\end{center}
+
 \begin{abstract}
 We audited 12{,}573 D-amino acid C$_\alpha$ stereocenters across 4{,}623 PDB entries --- covering $>$91\% of all RCSB entries for each of the 18 standard D-amino acid Chemical Component Dictionary (CCD) codes --- using only the signed tetrahedron volume of the four backbone substituents (N, C$_\alpha$, C, C$_\beta$). 29 D-labeled residues in 16 deposited structures show positive signed volumes, indicating L-stereochemistry at C$_\alpha$ despite the D-amino acid label (0.23\% mismatch rate). Cross-referencing against deposition metadata, COMPND records, and primary literature classifies these as: 6 genuine stereochemistry errors (biology requires D, coordinates show L), 18 CCD-code misassignments (L-form ligand with D-form CCD code), 3 polymer residue mislabels, and 2 borderlines. Errors concentrate in five CCD codes (DTY, DLY, DAR, DPN, DSN) and span 0.99--3.4~\AA\ resolution; deposition year significantly predicts errors (Mann--Whitney $U=278$, $p=0.0027$), resolution does not ($p=0.19$). MolProbity does not flag any of these. We argue these errors reflect a systematic gap in the wwPDB deposition pipeline: D-amino acid C$_\alpha$ chirality is not validated against the configuration encoded in the CCD InChI \texttt{/m} flag, and an automated check that compared signed volumes to that flag would catch every CCD misassignment reported here at deposit time.
 \end{abstract}
