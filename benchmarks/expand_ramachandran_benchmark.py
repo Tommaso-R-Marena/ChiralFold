@@ -20,6 +20,12 @@ USAGE (network + multi-hour compute; not run on CI):
     python benchmarks/expand_ramachandran_benchmark.py --n 150    # larger
     python benchmarks/expand_ramachandran_benchmark.py --dry-run  # plan only
 
+    # Re-audit the published structures with the current code. A fresh sample
+    # differs as the PDB grows, so only this isolates the effect of a code change.
+    python benchmarks/expand_ramachandran_benchmark.py \
+        --ids-from results/ramachandran_279struct_chainfix_comparison.csv \
+        --seed 20260612 --out-prefix results/ramachandran_363struct_v360
+
 NOTE: The canonical value reported in the README/paper for the published
 31-structure benchmark is Spearman rho = 0.49 (p = 0.006). Any rho/n/p
 computed by this script supersedes that value ONLY when a clean n>=100 run
@@ -504,7 +510,13 @@ def main() -> int:
         help='reuse any cached PDB / validation-XML downloads already present '
              'in --cache-dir instead of re-fetching (downloads are cached by '
              'default; this flag also reports how many were reused).')
+    parser.add_argument(
+        '--ids-from', metavar='CSV', default=None,
+        help='audit exactly the structures listed in an earlier '
+             '*_comparison.csv instead of drawing a sample (needs --out-prefix)')
     args = parser.parse_args()
+    if args.ids_from and not args.out_prefix:
+        parser.error('--ids-from needs --out-prefix')
 
     cache_dir = os.path.abspath(args.cache_dir)
     os.makedirs(cache_dir, exist_ok=True)
@@ -517,8 +529,14 @@ def main() -> int:
     if args.resume:
         print(f'  [resume] reusing cached downloads in {cache_dir} when present')
 
-    print(f'Building stratified sample, target n={args.n} (seed={args.seed})')
-    plan = _stratified_sample(args.n, seed=args.seed)
+    if args.ids_from:
+        print(f'Re-auditing the structures listed in {args.ids_from}')
+        with open(args.ids_from, newline='') as fp:
+            plan = [{k: r[k] for k in ('pdb_id', 'bin', 'method', 'resolution_range')}
+                    for r in csv.DictReader(fp)]
+    else:
+        print(f'Building stratified sample, target n={args.n} (seed={args.seed})')
+        plan = _stratified_sample(args.n, seed=args.seed)
     plan_counts = defaultdict(int)
     for row in plan:
         plan_counts[row['bin']] += 1
@@ -585,7 +603,7 @@ def main() -> int:
     r_pearson, p_pearson = scistats.pearsonr(cf, wp)
 
     # Bootstrap 95% CIs for rho / r by resampling the paired rows (seeded).
-    def _bootstrap_ci(stat_fn, n_boot=2000):
+    def _bootstrap_ci(stat_fn, cf=cf, wp=wp, n_boot=2000):
         boot_rng = np.random.default_rng(args.seed)
         n = len(cf)
         vals = []
@@ -625,11 +643,33 @@ def main() -> int:
         'seed': int(args.seed),
         'note': (
             'Expanded benchmark via benchmarks/expand_ramachandran_benchmark.py. '
-            'Candidates drawn by seeded era-representative sampling across the '
-            'full RCSB result range per bin. See the *_comparison.csv for the '
-            'per-structure data.'
+            + (f'Structures taken from {os.path.basename(args.ids_from)}. '
+               if args.ids_from else
+               'Candidates drawn by seeded era-representative sampling across '
+               'the full RCSB result range per bin. ')
+            + 'See the *_comparison.csv for the per-structure data.'
         ),
     }
+
+    # The published headline excludes non-protein entries that wwPDB scores above
+    # 50% outliers (5M2K, vancomycin); see results/5m2k_benchmark_exclusion.json.
+    clean = wp <= 50.0
+    cf_c, wp_c = cf[clean], wp[clean]
+    rho_c, r_c = scistats.spearmanr(cf_c, wp_c), scistats.pearsonr(cf_c, wp_c)
+    summary.update({
+        'n_success_clean': int(clean.sum()),
+        'excluded_entries': [r['pdb_id'] for r, ok in zip(rows, clean) if not ok],
+        'spearman_rho_clean': float(rho_c.statistic),
+        'spearman_p_clean': float(rho_c.pvalue),
+        'spearman_rho_ci95_clean': _bootstrap_ci(
+            lambda a, b: scistats.spearmanr(a, b).statistic, cf_c, wp_c),
+        'pearson_r_clean': float(r_c.statistic),
+        'pearson_p_clean': float(r_c.pvalue),
+        'pearson_r_ci95_clean': _bootstrap_ci(
+            lambda a, b: scistats.pearsonr(a, b).statistic, cf_c, wp_c),
+        'chiralfold_mean_outlier_pct_clean': float(cf_c.mean()),
+        'wwpdb_mean_outlier_pct_clean': float(wp_c.mean()),
+    })
     if out_prefix:
         json_path = f'{out_prefix}_summary.json'
     else:

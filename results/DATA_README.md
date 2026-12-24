@@ -85,6 +85,11 @@ now ~27 (was ~265 from false 1–3 / deposited-H hits; interim topology-only
 mean was ~24). Primary paper Rama calibration remains the n=362
 era-representative set, not this 31-structure panel.
 
+`ramachandran_363struct_v360_comparison.csv`, `…_summary.json` — the published
+calibration set (`ramachandran_279struct_chainfix_comparison.csv`) re-audited with
+v3.6.0. Outlier percentages differ on 3 of 363 structures; n=362 Spearman
+ρ = 0.524, Pearson r = 0.854.
+
 `summary.json` — Headline statistics consumed by the paper:
 - 46 total benchmark sequences (31 pure D + 15 diastereomer)
 - 467 chiral residues, 0 violations
