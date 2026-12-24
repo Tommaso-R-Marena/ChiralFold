@@ -7,15 +7,21 @@ AF3's diffusion architecture produces ~51% chirality violations on
 D-peptides (Childs et al. 2025). This module fixes them.
 
 Correction method:
-  For each Cα with wrong chirality, reflect its position across the
-  plane defined by its three backbone neighbors (N, C, Cβ). This
-  inverts the stereocenter and keeps the bonds of Cα and the N-Cα-C angle.
+  For each Cα with the wrong hand, the backbone stays exactly where it is and
+  the side chain moves instead. Cβ and Hα are reflected across the plane
+  through N, Cα and C: that plane holds three of the four substituents, so the
+  reflection inverts the stereocentre while every bond length and both
+  N-Cα-Cβ and C-Cα-Cβ angles keep the values they had. Atoms beyond Cβ follow
+  as a rigid body under a proper rotation, so a second stereocentre inside the
+  side chain (Ile Cβ, Thr Cβ) keeps its own hand. χ1 is then turned to the
+  setting that clashes least with the rest of the structure.
 
-  It moves Cα by about 1 Å and nothing else, so the angles around the two
-  neighbouring peptide bonds are distorted: on ubiquitin, C-N-CA goes from
-  121° to 147° and CA-C-N from 118° to 138° on average
-  (benchmarks/af3_correction_geometry.py). Treat the output as a starting
-  point for refinement or energy minimisation, not as a finished model.
+  Up to v3.6.0 the correction reflected Cα instead, which moved it by about
+  1 Å and left the neighbouring peptide angles distorted (on ubiquitin,
+  C-N-Cα 121° → 147°). Nothing in the backbone moves now
+  (benchmarks/af3_correction_geometry.py), but a side chain that is covalently
+  linked to the rest of the structure (a disulfide, a modified-residue link)
+  still needs refinement afterwards.
 
 Reference:
   Childs, Zhou & Donald (2025). "AlphaFold 3 Fails to Predict D-peptide
@@ -30,8 +36,10 @@ from collections import defaultdict
 from typing import Dict, List, Optional, Set, Tuple
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 from ._pdbio import read_lines_and_records
+from .ccd_chirality import expected_hand
 
 # Module-level: do NOT call warnings.filterwarnings globally — that suppresses
 # warnings for all downstream user code.
@@ -41,6 +49,8 @@ from ._pdbio import read_lines_and_records
 # Constants
 # ─────────────────────────────────────────────────────────────────────────────
 
+# Kept for callers that import them; the expected hand itself now comes from
+# chiralfold.ccd_chirality, which covers every peptide-linking component.
 # D-amino acid residue names (HETATM records in PDB)
 D_RESNAMES: Set[str] = {
     "DAL", "DAR", "DSG", "DAS", "DCY", "DGL", "DGN",
@@ -312,14 +322,154 @@ def _signed_volumes_batch(
     return np.einsum("ij,ij->i", v1, np.cross(v2, v3))
 
 
-def _expected_chirality(resname: str, res_atoms: List["_Atom"]) -> str:
-    """Expected handedness from the residue name, falling back to record type."""
-    if resname in D_RESNAMES:
-        return "D"
-    if resname in L_RESNAMES:
-        return "L"
-    # Unknown residue — try to infer from HETATM vs ATOM record
-    return "D" if any(a.record == "HETATM" for a in res_atoms) else "L"
+def _expected_chirality(resname: str) -> Optional[str]:
+    """The hand this component should have, or ``None`` if it has none.
+
+    Up to v3.6.0 an unrecognised name fell back to the record type: ``HETATM``
+    meant D. Modified L residues (CSO, CME, KCX, ...) are deposited as
+    ``HETATM``, so each was reported as an error. The expected hand now comes
+    from the chemical component dictionary, and a component with no stated
+    hand is left unchecked instead of assumed to be D.
+    """
+    return expected_hand(resname)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Inverting one stereocentre without moving the backbone
+# ─────────────────────────────────────────────────────────────────────────────
+
+#: Backbone heavy atoms. The correction never moves these.
+_BACKBONE_HEAVY: Set[str] = {"N", "CA", "C", "O", "OXT", "OT1", "OT2"}
+
+#: Amide and chain-terminal hydrogens, which belong to the backbone.
+_BACKBONE_H: Set[str] = {"H", "HN", "H1", "H2", "H3", "HT1", "HT2", "HT3", "DN"}
+
+#: Heavy-atom separation (Å) under which a contact counts as a clash while χ1
+#: is chosen. Below the ~3.0 Å of a van der Waals contact between carbons.
+CLASH_CUTOFF = 2.8
+
+#: χ1 settings tried, in degrees, with 0 meaning the rigid rotation itself.
+_CHI1_STEPS: Tuple[int, ...] = tuple(range(0, 360, 10))
+
+
+def _rotation_about(axis: np.ndarray, angle: float) -> np.ndarray:
+    """Rotation matrix for a right-handed turn of *angle* about a unit *axis*."""
+    k = np.array([[0.0, -axis[2], axis[1]],
+                  [axis[2], 0.0, -axis[0]],
+                  [-axis[1], axis[0], 0.0]])
+    return np.eye(3) + np.sin(angle) * k + (1.0 - np.cos(angle)) * (k @ k)
+
+
+def _rotation_between(u: np.ndarray, v: np.ndarray) -> np.ndarray:
+    """Proper rotation taking unit vector *u* onto unit vector *v*."""
+    axis = np.cross(u, v)
+    sin_a = float(np.linalg.norm(axis))
+    cos_a = float(np.dot(u, v))
+    if sin_a < 1e-9:
+        if cos_a > 0.0:
+            return np.eye(3)
+        perp = np.cross(u, np.array([1.0, 0.0, 0.0]))
+        if np.linalg.norm(perp) < 1e-9:
+            perp = np.cross(u, np.array([0.0, 1.0, 0.0]))
+        return _rotation_about(perp / np.linalg.norm(perp), np.pi)
+    return _rotation_about(axis / sin_a, float(np.arctan2(sin_a, cos_a)))
+
+
+def _is_hydrogen(atom: "_Atom") -> bool:
+    element = atom.element.strip().upper()
+    return element in ("H", "D") if element else atom.name[:1] in ("H", "D")
+
+
+def _best_chi1(
+    placed: Dict[int, np.ndarray],
+    atoms: List["_Atom"],
+    ca: np.ndarray,
+    cb: np.ndarray,
+    environment: Optional[Tuple["cKDTree", np.ndarray, int]],
+) -> Dict[int, np.ndarray]:
+    """Turn the side chain about Cα–Cβ to the setting that clashes least.
+
+    χ1 is a free torsion, so this changes no bond length or bond angle. The
+    rigid rotation that inverts the stereocentre can swing a long side chain
+    into its surroundings; turning it costs nothing and often avoids that.
+    """
+    if environment is None or not atoms:
+        return placed
+    tree, residue_ids, this_residue = environment
+    axis = cb - ca
+    length = float(np.linalg.norm(axis))
+    if length < 1e-6:
+        return placed
+    axis = axis / length
+    heavy = [a for a in atoms if not _is_hydrogen(a)]
+    if not heavy:
+        return placed
+    base = np.array([placed[a.line_idx] for a in heavy])
+
+    best, best_score = placed, None
+    for degrees in _CHI1_STEPS:
+        turned = cb + (base - cb) @ _rotation_about(axis, np.radians(degrees)).T
+        distance, index = tree.query(turned, k=min(8, tree.n))
+        distance = np.atleast_2d(distance)
+        index = np.atleast_2d(index)
+        counts = (distance < CLASH_CUTOFF) & (residue_ids[index] != this_residue)
+        score = float(np.sum(np.where(counts, CLASH_CUTOFF - distance, 0.0) ** 2))
+        if best_score is None or score < best_score - 1e-9:
+            best_score = score
+            best = dict(placed)
+            if degrees:
+                moved = cb + (np.array([placed[a.line_idx] for a in atoms]) - cb) @ (
+                    _rotation_about(axis, np.radians(degrees)).T
+                )
+                best.update({a.line_idx: xyz for a, xyz in zip(atoms, moved)})
+        if best_score == 0.0:
+            break
+    return best
+
+
+def _invert_stereocentre(
+    res_atoms: List["_Atom"],
+    environment: Optional[Tuple["cKDTree", np.ndarray, int]] = None,
+) -> Tuple[Optional[Dict[int, np.ndarray]], bool]:
+    """Coordinates that invert one residue's Cα, with the backbone left alone.
+
+    Returns ``(moves, side_chain_moved)``, where *moves* maps a line index to
+    its new position, or ``(None, False)`` when the residue cannot be inverted
+    (no backbone, or neither Cβ nor Hα to move).
+    """
+    by_name = {a.name: a for a in res_atoms}
+    ca_atom, n_atom, c_atom = by_name.get("CA"), by_name.get("N"), by_name.get("C")
+    if ca_atom is None or n_atom is None or c_atom is None:
+        return None, False
+    ca, n_pos, c_pos = ca_atom.xyz, n_atom.xyz, c_atom.xyz
+
+    def mirror(point: np.ndarray) -> np.ndarray:
+        return _reflect_across_plane(point, n_pos, ca, c_pos)
+
+    hydrogens = [by_name[nm] for nm in _HA_NAMES if nm in by_name]
+    moves: Dict[int, np.ndarray] = {a.line_idx: mirror(a.xyz) for a in hydrogens}
+
+    cb_atom = by_name.get("CB")
+    if cb_atom is None:
+        # Nothing but Hα was modelled, which is also all the detector measured.
+        return (moves, False) if moves else (None, False)
+
+    cb_new = mirror(cb_atom.xyz)
+    moves[cb_atom.line_idx] = cb_new
+
+    u, v = cb_atom.xyz - ca, cb_new - ca
+    if min(np.linalg.norm(u), np.linalg.norm(v)) < 1e-6:
+        return None, False
+    rotation = _rotation_between(u / np.linalg.norm(u), v / np.linalg.norm(v))
+    beyond = [
+        a for a in res_atoms
+        if a.name not in _BACKBONE_HEAVY and a.name not in _BACKBONE_H
+        and a.name != "CB" and a.name not in _HA_NAMES and a.line_idx >= 0
+    ]
+    if beyond:
+        placed = {a.line_idx: ca + rotation @ (a.xyz - ca) for a in beyond}
+        moves.update(_best_chi1(placed, beyond, ca, cb_new, environment))
+    return moves, True
 
 
 def detect_chirality_violations(pdb_path: str) -> Dict:
@@ -349,6 +499,8 @@ def detect_chirality_violations(pdb_path: str) -> Dict:
           - n_checked (int): Residues where chirality was evaluated.
           - n_unassignable (int): Residues skipped for lack of a fourth
             substituent or a degenerate tetrahedron.
+          - n_no_expectation (int): Residues whose component has no expected
+            hand, so nothing can be right or wrong about it.
           - n_violations (int): Residues with incorrect chirality.
           - pct_violations (float): Percentage of checked residues violated.
           - violations (list[dict]): Per-violation details with resnum,
@@ -374,6 +526,7 @@ def _detect_from_atoms(atoms: List["_Atom"]) -> Dict:
     n_residues = len(residues)
     n_models = len({a.model for a in atoms}) if atoms else 0
     n_unassignable = 0
+    n_no_expectation = 0
 
     # ── Gather the tetrahedron of every evaluable residue ─────────────────
     keys: List[Tuple] = []
@@ -395,11 +548,18 @@ def _detect_from_atoms(atoms: List["_Atom"]) -> Dict:
             n_unassignable += 1
             continue
 
+        expected = _expected_chirality(resname)
+        if expected is None:
+            # The component has no stated hand (an achiral Cα, or a code the
+            # dictionary does not cover). Measuring it would be meaningless.
+            n_no_expectation += 1
+            continue
+
         ca, n_at, c_at, fourth = quad
         keys.append(key)
         bases.append(basis)
         signs.append(sign)
-        expectations.append(_expected_chirality(resname, res_atoms))
+        expectations.append(expected)
         coords.append((
             (ca.x, ca.y, ca.z), (n_at.x, n_at.y, n_at.z),
             (c_at.x, c_at.y, c_at.z), (fourth.x, fourth.y, fourth.z),
@@ -444,6 +604,7 @@ def _detect_from_atoms(atoms: List["_Atom"]) -> Dict:
         "n_models":      n_models,
         "n_checked":     n_checked,
         "n_unassignable": n_unassignable,
+        "n_no_expectation": n_no_expectation,
         "n_violations":  n_violations,
         "pct_violations": pct_violations,
         "violations":    violations,
@@ -479,11 +640,12 @@ def correct_chirality(pdb_path: str, output_path: str) -> Dict:
     Correct chirality violations in a PDB file by reflecting offending Cα atoms.
 
     For each Cα with incorrect chirality:
-      1. Identify its N, C, Cβ neighbors.
-      2. Reflect Cα across the plane defined by N, C, Cβ — this inverts
-         the stereocenter. Neighbouring peptide angles are distorted
-         (see the module docstring).
-      3. If an H atom is present on Cα (HA), also reflect it symmetrically.
+      1. Identify its N, C, Cβ neighbours.
+      2. Reflect Cβ and Hα across the plane through N, Cα and C. This inverts
+         the stereocentre and leaves the backbone, every bond length and both
+         N-Cα-Cβ and C-Cα-Cβ angles untouched.
+      3. Move the rest of the side chain rigidly with Cβ, then turn χ1 to the
+         setting that clashes least with the surroundings.
       4. Write all corrected coordinates to output_path.
 
     Args:
@@ -492,7 +654,10 @@ def correct_chirality(pdb_path: str, output_path: str) -> Dict:
 
     Returns:
         dict with keys:
-          - n_corrected (int): Number of stereocenters corrected.
+          - n_corrected (int): Number of stereocentres corrected.
+          - n_skipped (int): Violations with too few atoms to invert.
+          - side_chains_moved (int): Corrections that moved a side chain
+            (the rest moved Hα alone).
           - violations_before (int): Violations detected before correction.
           - violations_after (int): Violations remaining after correction.
           - output_path (str): Path to the output file.
@@ -513,6 +678,8 @@ def correct_chirality(pdb_path: str, output_path: str) -> Dict:
             fh.writelines(lines)
         return {
             "n_corrected":       0,
+            "n_skipped":         0,
+            "side_chains_moved": 0,
             "violations_before": 0,
             "violations_after":  0,
             "output_path":       output_path,
@@ -531,64 +698,46 @@ def correct_chirality(pdb_path: str, output_path: str) -> Dict:
     new_lines = list(lines)
     n_corrected = 0
     n_skipped = 0
+    side_chains_moved = 0
+
+    # One KD-tree of heavy atoms per model, so χ1 can be chosen against the
+    # real surroundings. Contacts within the residue being corrected are
+    # ignored: the tree carries each atom's residue index for that.
+    environments: Dict[int, Tuple[cKDTree, np.ndarray, Dict[Tuple, int]]] = {}
+    for model in {a.model for a in atoms}:
+        heavy = [a for a in atoms if a.model == model and not _is_hydrogen(a)]
+        if not heavy:
+            continue
+        numbering: Dict[Tuple, int] = {}
+        ids = np.fromiter(
+            (numbering.setdefault((a.chain, a.resseq, a.icode), len(numbering))
+             for a in heavy),
+            dtype=int, count=len(heavy),
+        )
+        points = np.array([[a.x, a.y, a.z] for a in heavy])
+        environments[model] = (cKDTree(points), ids, numbering)
 
     for (model, chain, resseq, icode, _resname), res_atoms in residues.items():
         if (model, chain, resseq, icode) not in viol_keys:
             continue
 
-        atom_by_name = {a.name: a for a in res_atoms}
-        ca_atom = atom_by_name.get("CA")
-        n_atom  = atom_by_name.get("N")
-        c_atom  = atom_by_name.get("C")
-        cb_atom = atom_by_name.get("CB")
+        environment = None
+        if model in environments:
+            tree, ids, numbering = environments[model]
+            environment = (tree, ids, numbering.get((chain, resseq, icode), -1))
 
-        if ca_atom is None or n_atom is None or c_atom is None:
+        moves, moved_side_chain = _invert_stereocentre(res_atoms, environment)
+        if moves is None:
+            n_skipped += 1
             continue
 
-        ca_pos = ca_atom.xyz
-        n_pos  = n_atom.xyz
-        c_pos  = c_atom.xyz
-
-        if cb_atom is not None:
-            mirror_plane_third = cb_atom.xyz
-        else:
-            # Without Cβ the reflection plane would have to be invented, and
-            # reflecting across an invented plane does not invert the real
-            # stereocentre. Detection only flags such residues via Hα, so
-            # reflect across N, C, Hα instead when that is what was measured.
-            ha_atom = next(
-                (atom_by_name[nm] for nm in _HA_NAMES if nm in atom_by_name), None
-            )
-            if ha_atom is None:
-                n_skipped += 1
-                continue
-            mirror_plane_third = ha_atom.xyz
-
-        # Reflect Cα across the plane through N, C and the third substituent
-        ca_new = _reflect_across_plane(ca_pos, n_pos, c_pos, mirror_plane_third)
-
-        # Update Cα in the line buffer
-        if ca_atom.line_idx >= 0:
-            new_lines[ca_atom.line_idx] = _rewrite_atom_coords(
-                new_lines[ca_atom.line_idx], ca_new[0], ca_new[1], ca_new[2]
-            )
-
-        # Also adjust the Cα-bound hydrogens by reflecting them the same way, so
-        # the local geometry stays consistent. All Hα variants are handled, not
-        # just a literal "HA" (Gly-style HA2/HA3 were previously left behind).
-        if cb_atom is not None:
-            for nm in _HA_NAMES:
-                ha = atom_by_name.get(nm)
-                if ha is None or ha.line_idx < 0:
-                    continue
-                ha_new = _reflect_across_plane(
-                    ha.xyz, n_pos, c_pos, mirror_plane_third
+        for line_idx, xyz in moves.items():
+            if line_idx >= 0:
+                new_lines[line_idx] = _rewrite_atom_coords(
+                    new_lines[line_idx], xyz[0], xyz[1], xyz[2]
                 )
-                new_lines[ha.line_idx] = _rewrite_atom_coords(
-                    new_lines[ha.line_idx], ha_new[0], ha_new[1], ha_new[2]
-                )
-
         n_corrected += 1
+        side_chains_moved += int(moved_side_chain)
 
     # Write output
     out_dir = os.path.dirname(os.path.abspath(output_path))
@@ -603,6 +752,7 @@ def correct_chirality(pdb_path: str, output_path: str) -> Dict:
     return {
         "n_corrected":       n_corrected,
         "n_skipped":         n_skipped,
+        "side_chains_moved": side_chains_moved,
         "violations_before": before_report["n_violations"],
         "violations_after":  after_report["n_violations"],
         "output_path":       output_path,
@@ -650,6 +800,7 @@ def correct_af3_output(pdb_path: str, output_path: Optional[str] = None) -> Dict
         correction = {
             "n_corrected":       0,
             "n_skipped":         0,
+            "side_chains_moved": 0,
             "violations_before": 0,
             "violations_after":  0,
             "output_path":       output_path,

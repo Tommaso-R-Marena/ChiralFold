@@ -38,6 +38,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from ._pdbio import read_atom_records
+from .ccd_chirality import expected_hand
 
 # Module-level: do NOT call warnings.filterwarnings globally — that suppresses
 # warnings for downstream user code. Targeted suppression is applied locally
@@ -175,6 +176,8 @@ _RESNAME_FOR_BONDS: Dict[str, str] = {
     "PTR": "TYR",
 }
 
+# Kept for the Ramachandran region types and for callers that import them.
+# The expected hand of a residue comes from chiralfold.ccd_chirality.
 # D-amino acid residue names (from pdb_pipeline.py mapping)
 D_RESNAMES: Set[str] = {
     "DAL", "DAR", "DSG", "DAS", "DCY", "DGL", "DGN",
@@ -621,11 +624,16 @@ def _check_chirality(source, ordered_keys: Optional[List[Tuple]] = None) -> dict
     (N, C, Cβ at Cα) and compare its sign to the residue label.
 
     Expected configuration:
-    - L-amino acids (ATOM records, L_RESNAMES) → positive signed volume
-      (S-configuration, left-handed triple N→C→Cβ at Cα)
-    - D-amino acids (HETATM / D_RESNAMES) → negative signed volume
-      (R-configuration, mirror image)
-    - Glycine → achiral, skip
+    - L components → positive signed volume (S-configuration, left-handed
+      triple N→C→Cβ at Cα)
+    - D components → negative signed volume (R-configuration, mirror image)
+    - Glycine, and any other component with no hand of its own → skip
+
+    Which hand a component should have comes from
+    :mod:`chiralfold.ccd_chirality`, built from the chemical component
+    dictionary. Up to v3.6.0 an unrecognised name fell back to the record
+    type, so every modified L residue — all of them ``HETATM`` — was reported
+    as wrong. Those residues are now counted in ``n_no_expectation``.
 
     Canonical convention (matches :mod:`chiralfold.af3_correct`): positive
     ``signed_volume(CA; N, C, CB)`` → L-configuration, negative → D. This holds
@@ -640,7 +648,7 @@ def _check_chirality(source, ordered_keys: Optional[List[Tuple]] = None) -> dict
     if n == 0:
         return {
             "n_correct": 0, "n_wrong": 0, "n_glycine": 0, "n_error": 0,
-            "pct_correct": 100.0, "violations": [],
+            "n_no_expectation": 0, "pct_correct": 100.0, "violations": [],
         }
 
     resnames = table.resnames
@@ -668,16 +676,12 @@ def _check_chirality(source, ordered_keys: Optional[List[Tuple]] = None) -> dict
     n_glycine = int(is_gly.sum())
     n_error = int(((~is_gly) & ~complete).sum() + planar.sum())
 
-    expected_d = np.fromiter(
-        (
-            True if rn in D_RESNAMES
-            else False if rn in L_RESNAMES
-            # Unknown residue type — fall back to the ATOM/HETATM record.
-            else rec == "HETATM"
-            for rn, rec in zip(resnames, table.records)
-        ),
-        dtype=bool, count=n,
-    )
+    hands = [expected_hand(rn) for rn in resnames]
+    stated = np.fromiter((h is not None for h in hands), dtype=bool, count=n)
+    expected_d = np.fromiter((h == "D" for h in hands), dtype=bool, count=n)
+    n_no_expectation = int((scored & ~stated).sum())
+    scored = scored & stated
+
     observed_d = signed_vol < 0
     correct = scored & (observed_d == expected_d)
     wrong = scored & (observed_d != expected_d)
@@ -704,6 +708,7 @@ def _check_chirality(source, ordered_keys: Optional[List[Tuple]] = None) -> dict
         "n_wrong":    n_wrong,
         "n_glycine":  n_glycine,
         "n_error":    n_error,
+        "n_no_expectation": n_no_expectation,
         "pct_correct": round(pct_correct, 2),
         "violations": violations,
     }

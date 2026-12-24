@@ -152,11 +152,19 @@ def test_check_chirality_covers_skip_planar_and_unknown_paths():
             _audit_atom(10, "C", "ALA", "A", 4, -1.0, 0.0, 0.0),
             _audit_atom(11, "CB", "ALA", "A", 4, 0.0, 1.0, 0.0),
         ],
+        # The dictionary models UNK as an L residue, so D coordinates are wrong.
         ("B", 1, " ", "UNK"): [
             _audit_atom(12, "N", "UNK", "B", 1, 1.201, 0.847, 0.0, "HETATM", "N"),
             _audit_atom(13, "CA", "UNK", "B", 1, 0.0, 0.0, 0.0, "HETATM"),
             _audit_atom(14, "C", "UNK", "B", 1, -1.25, 0.881, 0.0, "HETATM"),
             _audit_atom(15, "CB", "UNK", "B", 1, 0.0, -0.5, -1.2, "HETATM"),
+        ],
+        # AIB carries two methyls on Cα: neither hand is right or wrong.
+        ("B", 2, " ", "AIB"): [
+            _audit_atom(16, "N", "AIB", "B", 2, 1.201, 0.847, 0.0, "HETATM", "N"),
+            _audit_atom(17, "CA", "AIB", "B", 2, 0.0, 0.0, 0.0, "HETATM"),
+            _audit_atom(18, "C", "AIB", "B", 2, -1.25, 0.881, 0.0, "HETATM"),
+            _audit_atom(19, "CB", "AIB", "B", 2, 0.0, -0.5, -1.2, "HETATM"),
         ],
     }
 
@@ -164,7 +172,36 @@ def test_check_chirality_covers_skip_planar_and_unknown_paths():
 
     assert report["n_glycine"] == 1
     assert report["n_error"] == 3
-    assert report["n_correct"] == 1
+    assert report["n_correct"] == 0
+    # Up to v3.6.0 the HETATM record made both of these D residues, so the one
+    # that is really wrong counted as correct and the achiral one as correct too.
+    assert report["n_wrong"] == 1
+    assert report["violations"][0]["resname"] == "UNK"
+    assert report["n_no_expectation"] == 1
+
+
+def test_modified_l_residues_on_hetatm_records_are_not_reported_as_wrong():
+    """The false alarm this fixes: CSO, CME and KCX are L and are HETATM.
+
+    Up to v3.6.0 the expected hand came from the record type, so a correct
+    modified L residue was reported as a D residue with L coordinates. On the
+    317-entry comparison with the wwPDB validation reports that produced 79
+    false reports and no true ones.
+    """
+    l_coords = ((1.201, 0.847, 0.0), (0.0, 0.0, 0.0), (-1.25, 0.881, 0.0), (0.0, -0.5, 1.2))
+    groups = {}
+    for i, resname in enumerate(("CSO", "CME", "KCX", "MSE"), start=1):
+        groups[("A", i, " ", resname)] = [
+            _audit_atom(4 * i + j, name, resname, "A", i, *xyz, "HETATM",
+                        "N" if name == "N" else "C")
+            for j, (name, xyz) in enumerate(zip(("N", "CA", "C", "CB"), l_coords))
+        ]
+
+    report = auditor_mod._check_chirality(groups)
+
+    assert report["n_correct"] == 4
+    assert report["n_wrong"] == 0
+    assert report["n_no_expectation"] == 0
 
 
 def test_check_bond_geometry_outliers_and_planarity_outlier():
