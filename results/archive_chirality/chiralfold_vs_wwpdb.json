@@ -5,48 +5,42 @@
   "D-residue mismatches and flat centres": {
    "entries": 25,
    "entries_without_legacy_file": 1,
-   "residues_scored": 14654,
+   "residues_scored": 14651,
    "found_by_both": 27,
    "wwpdb_only": [],
    "chiralfold_only": [],
-   "reported_with_unknown_residue_names": {
-    "FVA": 4,
-    "OMY": 3,
-    "3FG": 3,
-    "HYP": 2,
-    "CSD": 2,
-    "CSO": 2,
-    "NLE": 2,
-    "FHO": 2,
-    "CY3": 1,
-    "ORN": 1,
-    "LME": 1,
-    "KYN": 1,
-    "LPD": 1,
-    "DAB": 1,
-    "OIC": 1,
-    "4PH": 1,
-    "STA": 1,
-    "EEP": 1
-   }
+   "modified_residues_among_the_agreements": {},
+   "reported_for_a_component_with_no_stated_hand": {}
   },
   "random, flagged": {
-   "entries": 148,
-   "entries_without_legacy_file": 2,
-   "residues_scored": 105712,
-   "found_by_both": 307,
+   "entries": 149,
+   "entries_without_legacy_file": 1,
+   "residues_scored": 100401,
+   "found_by_both": 306,
    "wwpdb_only": [
     [
-     "2efq",
+     "3paz",
      "A",
-     "75",
-     "LYS"
+     "1",
+     "GLU"
+    ],
+    [
+     "1o6v",
+     "B",
+     "462",
+     "LEU"
     ],
     [
      "2o9u",
      "X",
      "1096",
      "PRO"
+    ],
+    [
+     "2ci8",
+     "A",
+     "286",
+     "LYS"
     ],
     [
      "1ebh",
@@ -59,46 +53,31 @@
      "B",
      "38",
      "ALA"
-    ],
-    [
-     "1ppy",
-     "A",
-     "17",
-     "HIS"
     ]
    ],
    "chiralfold_only": [],
-   "reported_with_unknown_residue_names": {
-    "CXM": 9,
-    "AYA": 7,
-    "ASA": 6,
-    "TH5": 3,
-    "TYS": 2,
-    "CSX": 2,
-    "XFW": 2,
-    "NEP": 2,
-    "FHO": 1,
-    "LLP": 1,
-    "CSO": 1,
-    "SAM": 1,
-    "HZP": 1
-   }
+   "modified_residues_among_the_agreements": {
+    "M3L": 2,
+    "HYP": 1,
+    "PHL": 1,
+    "MAA": 1,
+    "FME": 1,
+    "SET": 1,
+    "6ZS": 1,
+    "CAS": 1,
+    "NMM": 1
+   },
+   "reported_for_a_component_with_no_stated_hand": {}
   },
   "random, not flagged": {
-   "entries": 144,
-   "entries_without_legacy_file": 6,
-   "residues_scored": 84862,
+   "entries": 138,
+   "entries_without_legacy_file": 12,
+   "residues_scored": 90732,
    "found_by_both": 0,
    "wwpdb_only": [],
    "chiralfold_only": [],
-   "reported_with_unknown_residue_names": {
-    "PCA": 4,
-    "KCX": 2,
-    "LLP": 2,
-    "CSD": 1,
-    "MEA": 1,
-    "UX8": 1
-   }
+   "modified_residues_among_the_agreements": {},
+   "reported_for_a_component_with_no_stated_hand": {}
   }
  }
 }

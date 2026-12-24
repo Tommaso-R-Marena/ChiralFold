@@ -62,6 +62,7 @@ pytest tests/test_archive_chirality.py   # offline: tables, summaries and manusc
 Expected key values:
 - X-ray entries with a wrong-hand L residue: 157 of 25,046 (deposited 2006-2009), 13 of 32,868 (2010-2013)
 - Flagged in December 2014: 576 centres in 315 entries; 568 still flagged in January 2026, 3 corrected
+- ChiralFold against the flags: 333 of 339 centres found in 312 entries, nothing extra
 
 ## 4. AF3 vs ChiralFold comparison (Childs et al. 2025)
 

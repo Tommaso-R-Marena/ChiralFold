@@ -16,6 +16,7 @@ PDB-wide D-residue survey — is reproducible from the scripts below.
 | `archive_chirality/scan_reports.py` | Streams every wwPDB validation report of one snapshot and keeps the chirality flags. | `results/archive_chirality/{entries,flags}_*.csv.gz` |
 | `archive_chirality/entry_details.py` | Method, processing site and release date of each entry (RCSB Data API). | `results/archive_chirality/entry_details_*.csv.gz` |
 | `archive_chirality/summarise_archive.py` | Flag counts by class and deposition year, and by method and processing site. | `results/archive_chirality/flags_by_year_*`, `wrong_hand_by_year_method_*`, `archive_summary_*` |
+| `build_ccd_chirality_table.py` | Rebuilds the table of the hand each chemical component should have at its Cα (network, ~35 s). | `chiralfold/data/ccd_chirality.json` |
 | `archive_chirality/atom_name_swaps.py` | Tests whether wrong-hand L residues only have exchanged atom names. | `results/archive_chirality/wrong_hand_atom_names_*` |
 | `archive_chirality/chiralfold_vs_wwpdb.py` | Runs the ChiralFold auditor on sampled entries and compares it with the wwPDB flags, residue by residue. | `results/archive_chirality/chiralfold_vs_wwpdb.json` |
 | `archive_chirality/analyse_fate.py` | Follows each flagged Cα from one snapshot to a later one. | `results/archive_chirality/fate_*` |

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T21:10:38.491952+00:00",
+  "generated_at": "2026-12-24T22:26:22.543319+00:00",
   "chiralfold_version": "3.6.0",
   "dashboard_notebook": "demos/ChiralFold_Results_Dashboard.ipynb",
   "interpretation": {
@@ -39,7 +39,7 @@
     "af3_correction": {
       "detection_recall_pct": 100.0,
       "residual_violation_rate_pct": 0.0,
-      "full_pipeline_ms": 38.3
+      "full_pipeline_ms": 35.2
     }
   },
   "runs": [

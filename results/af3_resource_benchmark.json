@@ -18,28 +18,28 @@
   "aggregate_corrected_to_expected_signed_volume_pct": 100.0,
   "operations": {
     "detection": {
-      "total_wall_time_s": 0.009871525999983533,
-      "mean_wall_time_s": 0.0032905086666611774,
-      "max_tracemalloc_peak_mb": 0.07702255249023438,
-      "max_process_ru_maxrss_mb": 230.45703125
+      "total_wall_time_s": 0.008979555999871991,
+      "mean_wall_time_s": 0.0029931853332906635,
+      "max_tracemalloc_peak_mb": 0.2315387725830078,
+      "max_process_ru_maxrss_mb": 213.4375
     },
     "correction": {
-      "total_wall_time_s": 0.024331987999971716,
-      "mean_wall_time_s": 0.00811066266665724,
-      "max_tracemalloc_peak_mb": 0.13940906524658203,
-      "max_process_ru_maxrss_mb": 230.45703125
+      "total_wall_time_s": 0.02355241600014324,
+      "mean_wall_time_s": 0.00785080533338108,
+      "max_tracemalloc_peak_mb": 0.14589500427246094,
+      "max_process_ru_maxrss_mb": 213.4375
     },
     "full_correct_af3_output_pipeline": {
-      "total_wall_time_s": 0.03830502799993951,
-      "mean_wall_time_s": 0.012768342666646504,
-      "max_tracemalloc_peak_mb": 0.1880359649658203,
-      "max_process_ru_maxrss_mb": 230.45703125
+      "total_wall_time_s": 0.03524248500025351,
+      "mean_wall_time_s": 0.011747495000084504,
+      "max_tracemalloc_peak_mb": 0.19102096557617188,
+      "max_process_ru_maxrss_mb": 213.4375
     },
     "chiralfold_predict": {
-      "total_wall_time_s": 31.916422916000016,
-      "mean_wall_time_s": 10.638807638666671,
-      "max_tracemalloc_peak_mb": 0.012028694152832031,
-      "max_process_ru_maxrss_mb": 230.45703125
+      "total_wall_time_s": 21.929686642000206,
+      "mean_wall_time_s": 7.309895547333402,
+      "max_tracemalloc_peak_mb": 0.01152801513671875,
+      "max_process_ru_maxrss_mb": 213.4375
     }
   },
   "systems": [
@@ -66,6 +66,7 @@
         "n_models": 1,
         "n_checked": 19,
         "n_unassignable": 0,
+        "n_no_expectation": 0,
         "n_violations": 8,
         "pct_violations": 42.10526315789473,
         "violations": [
@@ -162,6 +163,7 @@
       "correction": {
         "n_corrected": 8,
         "n_skipped": 0,
+        "side_chains_moved": 8,
         "violations_before": 8,
         "violations_after": 0,
         "output_path": "/home/user/ChiralFold/results/.cache/af3_resource_benchmark/DP19_correct_chirality.pdb"
@@ -174,6 +176,7 @@
           "n_models": 1,
           "n_checked": 19,
           "n_unassignable": 0,
+          "n_no_expectation": 0,
           "n_violations": 0,
           "pct_violations": 0.0,
           "violations": []
@@ -194,24 +197,24 @@
       },
       "measurements": {
         "detection": {
-          "wall_time_s": 0.003963725000005525,
-          "tracemalloc_peak_mb": 0.07702255249023438,
-          "process_ru_maxrss_mb": 144.8984375
+          "wall_time_s": 0.004472516999953768,
+          "tracemalloc_peak_mb": 0.2315387725830078,
+          "process_ru_maxrss_mb": 127.9765625
         },
         "correction": {
-          "wall_time_s": 0.010633948000020155,
-          "tracemalloc_peak_mb": 0.13940906524658203,
-          "process_ru_maxrss_mb": 145.0234375
+          "wall_time_s": 0.009687779000046248,
+          "tracemalloc_peak_mb": 0.14589500427246094,
+          "process_ru_maxrss_mb": 128.4296875
         },
         "full_correct_af3_output_pipeline": {
-          "wall_time_s": 0.01616838999999004,
-          "tracemalloc_peak_mb": 0.1880359649658203,
-          "process_ru_maxrss_mb": 145.1484375
+          "wall_time_s": 0.014615049999974872,
+          "tracemalloc_peak_mb": 0.19102096557617188,
+          "process_ru_maxrss_mb": 128.5546875
         },
         "chiralfold_predict": {
-          "wall_time_s": 21.896744761999997,
-          "tracemalloc_peak_mb": 0.012028694152832031,
-          "process_ru_maxrss_mb": 230.45703125
+          "wall_time_s": 16.207032232000074,
+          "tracemalloc_peak_mb": 0.01152801513671875,
+          "process_ru_maxrss_mb": 213.3125
         }
       }
     },
@@ -236,6 +239,7 @@
         "n_models": 1,
         "n_checked": 9,
         "n_unassignable": 0,
+        "n_no_expectation": 0,
         "n_violations": 6,
         "pct_violations": 66.66666666666666,
         "violations": [
@@ -310,6 +314,7 @@
       "correction": {
         "n_corrected": 6,
         "n_skipped": 0,
+        "side_chains_moved": 6,
         "violations_before": 6,
         "violations_after": 0,
         "output_path": "/home/user/ChiralFold/results/.cache/af3_resource_benchmark/DP9_correct_chirality.pdb"
@@ -322,6 +327,7 @@
           "n_models": 1,
           "n_checked": 9,
           "n_unassignable": 0,
+          "n_no_expectation": 0,
           "n_violations": 0,
           "pct_violations": 0.0,
           "violations": []
@@ -342,24 +348,24 @@
       },
       "measurements": {
         "detection": {
-          "wall_time_s": 0.0028430219999791007,
-          "tracemalloc_peak_mb": 0.04141807556152344,
-          "process_ru_maxrss_mb": 230.45703125
+          "wall_time_s": 0.0020633070000712905,
+          "tracemalloc_peak_mb": 0.04022026062011719,
+          "process_ru_maxrss_mb": 213.4375
         },
         "correction": {
-          "wall_time_s": 0.006524906999970881,
-          "tracemalloc_peak_mb": 0.07398700714111328,
-          "process_ru_maxrss_mb": 230.45703125
+          "wall_time_s": 0.006675076000192348,
+          "tracemalloc_peak_mb": 0.07893848419189453,
+          "process_ru_maxrss_mb": 213.4375
         },
         "full_correct_af3_output_pipeline": {
-          "wall_time_s": 0.010459822999962398,
-          "tracemalloc_peak_mb": 0.09824275970458984,
-          "process_ru_maxrss_mb": 230.45703125
+          "wall_time_s": 0.009715776000120968,
+          "tracemalloc_peak_mb": 0.10161399841308594,
+          "process_ru_maxrss_mb": 213.4375
         },
         "chiralfold_predict": {
-          "wall_time_s": 2.9798280269999964,
-          "tracemalloc_peak_mb": 0.007544517517089844,
-          "process_ru_maxrss_mb": 230.45703125
+          "wall_time_s": 2.5929952510000476,
+          "tracemalloc_peak_mb": 0.007483482360839844,
+          "process_ru_maxrss_mb": 213.4375
         }
       }
     },
@@ -384,6 +390,7 @@
         "n_models": 1,
         "n_checked": 11,
         "n_unassignable": 0,
+        "n_no_expectation": 0,
         "n_violations": 6,
         "pct_violations": 54.54545454545454,
         "violations": [
@@ -458,6 +465,7 @@
       "correction": {
         "n_corrected": 6,
         "n_skipped": 0,
+        "side_chains_moved": 6,
         "violations_before": 6,
         "violations_after": 0,
         "output_path": "/home/user/ChiralFold/results/.cache/af3_resource_benchmark/DP12_correct_chirality.pdb"
@@ -470,13 +478,14 @@
           "n_models": 1,
           "n_checked": 11,
           "n_unassignable": 0,
+          "n_no_expectation": 0,
           "n_violations": 0,
           "pct_violations": 0.0,
           "violations": []
         }
       },
       "predict": {
-        "n_conformers": 3,
+        "n_conformers": 1,
         "chirality_violations": 0,
         "violation_rate": 0.0
       },
@@ -490,24 +499,24 @@
       },
       "measurements": {
         "detection": {
-          "wall_time_s": 0.0030647789999989072,
-          "tracemalloc_peak_mb": 0.05155754089355469,
-          "process_ru_maxrss_mb": 230.45703125
+          "wall_time_s": 0.002443731999846932,
+          "tracemalloc_peak_mb": 0.05003929138183594,
+          "process_ru_maxrss_mb": 213.4375
         },
         "correction": {
-          "wall_time_s": 0.00717313299998068,
-          "tracemalloc_peak_mb": 0.09213829040527344,
-          "process_ru_maxrss_mb": 230.45703125
+          "wall_time_s": 0.007189560999904643,
+          "tracemalloc_peak_mb": 0.09808731079101562,
+          "process_ru_maxrss_mb": 213.4375
         },
         "full_correct_af3_output_pipeline": {
-          "wall_time_s": 0.011676814999987073,
-          "tracemalloc_peak_mb": 0.12348175048828125,
-          "process_ru_maxrss_mb": 230.45703125
+          "wall_time_s": 0.01091165900015767,
+          "tracemalloc_peak_mb": 0.1273031234741211,
+          "process_ru_maxrss_mb": 213.4375
         },
         "chiralfold_predict": {
-          "wall_time_s": 7.039850127000022,
-          "tracemalloc_peak_mb": 0.009615898132324219,
-          "process_ru_maxrss_mb": 230.45703125
+          "wall_time_s": 3.1296591590000844,
+          "tracemalloc_peak_mb": 0.007354736328125,
+          "process_ru_maxrss_mb": 213.4375
         }
       }
     }

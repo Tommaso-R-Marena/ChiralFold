@@ -3,52 +3,74 @@
   "residues_given_a_D_label": 12,
   "violations_before": 12,
   "violations_after": 0,
-  "ca_shift_angstrom": {
-    "mean": 0.99,
-    "max": 1.08
+  "side_chains_moved": 12,
+  "shift_angstrom": {
+    "C-alpha [v3.6.0, reflecting C-alpha]": {
+      "mean": 0.99,
+      "max": 1.08
+    },
+    "C-alpha [now]": {
+      "mean": 0.0,
+      "max": 0.0
+    },
+    "C-beta [now]": {
+      "mean": 2.46,
+      "max": 2.59
+    },
+    "side chain [now]": {
+      "mean": 4.32,
+      "max": 10.12
+    }
   },
   "geometry": {
     "C(-1)-N-CA": {
       "mean_before_deg": 121.0,
-      "mean_after_deg": 147.3,
-      "mean_abs_change_deg": 32.1,
-      "max_after_deg": 166.1
+      "mean_after_deg [v3.6.0, reflecting C-alpha]": 147.3,
+      "mean_abs_change_deg [v3.6.0, reflecting C-alpha]": 32.1,
+      "mean_after_deg [now, reflecting the side chain]": 121.0,
+      "mean_abs_change_deg [now, reflecting the side chain]": 0.0
     },
     "N-CA-C": {
       "mean_before_deg": 107.9,
-      "mean_after_deg": 107.9,
-      "mean_abs_change_deg": 0.0,
-      "max_after_deg": 111.2
+      "mean_after_deg [v3.6.0, reflecting C-alpha]": 107.9,
+      "mean_abs_change_deg [v3.6.0, reflecting C-alpha]": 0.0,
+      "mean_after_deg [now, reflecting the side chain]": 107.9,
+      "mean_abs_change_deg [now, reflecting the side chain]": 0.0
     },
     "CA-C-N(+1)": {
       "mean_before_deg": 117.6,
-      "mean_after_deg": 137.7,
-      "mean_abs_change_deg": 32.0,
-      "max_after_deg": 155.9
+      "mean_after_deg [v3.6.0, reflecting C-alpha]": 137.7,
+      "mean_abs_change_deg [v3.6.0, reflecting C-alpha]": 32.0,
+      "mean_after_deg [now, reflecting the side chain]": 117.6,
+      "mean_abs_change_deg [now, reflecting the side chain]": 0.0
     },
     "CA-C-O": {
       "mean_before_deg": 119.0,
-      "mean_after_deg": 95.7,
-      "mean_abs_change_deg": 34.0,
-      "max_after_deg": 155.4
+      "mean_after_deg [v3.6.0, reflecting C-alpha]": 95.7,
+      "mean_abs_change_deg [v3.6.0, reflecting C-alpha]": 34.0,
+      "mean_after_deg [now, reflecting the side chain]": 119.0,
+      "mean_abs_change_deg [now, reflecting the side chain]": 0.0
     },
     "CA-CB-CG": {
       "mean_before_deg": 113.3,
-      "mean_after_deg": 124.9,
-      "mean_abs_change_deg": 13.9,
-      "max_after_deg": 138.5
+      "mean_after_deg [v3.6.0, reflecting C-alpha]": 124.9,
+      "mean_abs_change_deg [v3.6.0, reflecting C-alpha]": 13.9,
+      "mean_after_deg [now, reflecting the side chain]": 113.3,
+      "mean_abs_change_deg [now, reflecting the side chain]": 0.0
     },
     "omega before residue": {
       "mean_before_deg": 2.9,
-      "mean_after_deg": 21.3,
-      "mean_abs_change_deg": 20.4,
-      "max_after_deg": 50.4
+      "mean_after_deg [v3.6.0, reflecting C-alpha]": 21.3,
+      "mean_abs_change_deg [v3.6.0, reflecting C-alpha]": 20.3,
+      "mean_after_deg [now, reflecting the side chain]": 2.9,
+      "mean_abs_change_deg [now, reflecting the side chain]": 0.0
     },
     "omega after residue": {
       "mean_before_deg": 2.1,
-      "mean_after_deg": 22.3,
-      "mean_abs_change_deg": 20.3,
-      "max_after_deg": 44.2
+      "mean_after_deg [v3.6.0, reflecting C-alpha]": 22.3,
+      "mean_abs_change_deg [v3.6.0, reflecting C-alpha]": 20.3,
+      "mean_after_deg [now, reflecting the side chain]": 2.1,
+      "mean_abs_change_deg [now, reflecting the side chain]": 0.0
     }
   },
   "note": "omega rows are deviations from planarity (0 or 180 degrees)."

@@ -132,7 +132,7 @@ CLI (same fetchers): `chiralfold fetch P04637`, `chiralfold audit --id 1UBQ`,
 | D labels added by later archive clean-ups | **141** of 2,002 traceable residues; 6 of the 15 mismatched entries | `results/archive_chirality/d_label_history_summary.json` |
 | New X-ray entries with a wrong-hand L residue | **0.63%** (deposited 2006–2009) → **0.04%** (2010–2013) | `results/archive_chirality/archive_summary_20260101.json` |
 | Flagged centres corrected, Dec 2014 → Jan 2026 | **3** of **576** | `results/archive_chirality/fate_20141203_20260101_wrong_hand.json` |
-| ChiralFold vs wwPDB chirality flags, 317 entries | **334/339** found · **0** extra on standard and D residues | `results/archive_chirality/chiralfold_vs_wwpdb.json` |
+| ChiralFold vs wwPDB chirality flags, 312 entries | **333/339** found · **0** extra | `results/archive_chirality/chiralfold_vs_wwpdb.json` |
 | Ramachandran vs wwPDB (paper) | **n=362** · Spearman **ρ=0.52** · Pearson **r=0.853** | `results/ramachandran_279struct_chainfix_summary.json` |
 | AF3 synthetic correction | **100%** detection · **0%** residual · ~38 ms | `results/af3_resource_benchmark.json` |
 | Mirror clashscore | **Unchanged** (isometry) | `tests/test_clash_preservation.py` |
@@ -183,7 +183,7 @@ Machine-checked theorems in [`formal/chirality_nogo/`](formal/chirality_nogo/) (
 | mmCIF-only (new) | **9BC4** DLE | Universe survey; V=+2.82 Å³ |
 | Low-res / non-protein Rama | **5M2K** vancomycin | Excluded from protein Rama benchmark by pre-specified rule |
 
-Mirror L↔D is a global isometry → clashscore identical. AF3 correction reflects the violating Cα across the N–C–Cβ plane; residual chirality violations go to **0%**.
+Mirror L↔D is a global isometry → clashscore identical. AF3 correction reflects Cβ and Hα across the N–Cα–C plane and moves the side chain with them, so the backbone is left exactly as it was; residual chirality violations go to **0%**.
 
 ---
 

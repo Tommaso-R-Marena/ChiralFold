@@ -200,11 +200,11 @@ For the 2{,}166 flagged L residues, labels explain very little. Only one (4UQ3, 
 
 \subsection{ChiralFold agrees with the archive's own check}
 
-In 317 archive entries with 205{,}228 scored residues, ChiralFold reported 334 of the 339 C$\alpha$ centres that the wwPDB flags, and no standard or D residue that the wwPDB does not flag. The five it missed are in alternate conformers that it does not read.
+In 312 archive entries with 205{,}784 scored residues, ChiralFold reported 333 of the 339 C$\alpha$ centres that the wwPDB flags, modified residues included, and nothing that the wwPDB does not flag. The six it missed are in alternate conformers that it does not read.
 
-Its other checks are secondary here. The Ramachandran outlier percentages agree moderately with the wwPDB values (Spearman $\rho=0.52$, $n=362$; Supplementary Fig.~S1), and an audit takes 15--18~$\mu$s per atom (Supplementary Fig.~S4).
+Its other checks are secondary here. The Ramachandran outlier percentages agree moderately with the wwPDB values (Spearman $\rho=0.52$, $n=362$; Supplementary Fig.~S1), and an audit takes 11--20~$\mu$s per atom (Supplementary Fig.~S4).
 
-Flipping a centre is easier than repairing it. \texttt{correct\_af3\_output} reflects each wrong C$\alpha$ through the plane of N, C and C$\beta$. This always gives the labelled hand and is meant for models from predictors such as AlphaFold~3, which often returns the wrong hand for D-peptides \citep{abramson2024,childs2025}. But it moves the atom by about 1~\AA\ and nothing else. On ubiquitin with 12 residues relabelled as D, all 12 violations were removed, while the mean C--N--C$\alpha$ angle rose from 121$^\circ$ to 147$^\circ$ and C$\alpha$--C--N from 118$^\circ$ to 138$^\circ$. The result needs refinement or energy minimisation before use (Supplementary Table~S5).
+Flipping a centre is easier than repairing it. \texttt{correct\_af3\_output} inverts each wrong centre by reflecting C$\beta$ and H$\alpha$ through the plane of N, C$\alpha$ and C, which leaves the backbone untouched; the rest of the side chain follows as a rigid body, so its own geometry and any second stereocentre within it survive, and $\chi_1$ is then turned to the setting that clashes least. This always gives the labelled hand and is meant for models from predictors such as AlphaFold~3, which often returns the wrong hand for D-peptides \citep{abramson2024,childs2025}. On ubiquitin with 12 residues relabelled as D, all 12 violations were removed with no backbone atom, bond length or bond angle changed; C$\beta$ moved 2.5~\AA\ on average and side-chain atoms up to 10~\AA, so a side chain with a covalent partner still needs refinement (Supplementary Table~S5). Up to v3.6.0 the function reflected C$\alpha$ instead, which moved it by about 1~\AA\ and drove the mean C--N--C$\alpha$ angle from 121$^\circ$ to 147$^\circ$.
 
 \section{Discussion}
 

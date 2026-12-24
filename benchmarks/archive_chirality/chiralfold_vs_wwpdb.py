@@ -4,11 +4,14 @@
 Takes every entry of the D-residue survey with a mismatch or a flat centre, plus a random
 sample (fixed seed) of entries that the wwPDB flags and of entries it does not, and runs
 ``chiralfold.audit_pdb`` on the archive's legacy-format file. Compared residue by residue,
-first model only, for the 20 standard residues, MSE and the 19 D codes. Residues with an
+first model only, for every component the chemical component dictionary gives a hand to:
+the 20 standard residues, the D codes and the modified residues alike. Residues with an
 unmodelled backbone or CB, and centres that either program calls flat, are not scored.
 
-Any other residue that ChiralFold reports is counted separately, because the auditor
-guesses the expected hand of a residue it does not know.
+Up to v3.6.0 the auditor read the expected hand from the record type, so it reported
+modified L residues (all of them HETATM) as wrong; those reports were counted apart
+rather than as disagreements. They are included here, and there is nothing left to
+count apart: a component with no stated hand is no longer reported at all.
 
 Usage: python chiralfold_vs_wwpdb.py --tables DIR --snapshot 20260101 --out DIR
 """
@@ -27,7 +30,14 @@ from pathlib import Path
 from analyse_fate import STANDARD, table
 from survey_d_residues import BUCKET, D_TO_L, fetch
 
+from chiralfold.ccd_chirality import expected_hand
+
 KNOWN = STANDARD | set(D_TO_L)
+
+
+def comparable(resname: str) -> bool:
+    """Is this a component the dictionary gives a C-alpha hand to?"""
+    return expected_hand(resname) is not None
 
 
 def audit(path: str) -> tuple[list[tuple], list[tuple], int]:
@@ -35,7 +45,7 @@ def audit(path: str) -> tuple[list[tuple], list[tuple], int]:
 
     c = audit_pdb(path)["chirality"]
     bad = [(v["chain"].strip(), str(v["resseq"]), v["resname"]) for v in c["violations"]]
-    return ([b for b in bad if b[2] in KNOWN], [b for b in bad if b[2] not in KNOWN],
+    return ([b for b in bad if comparable(b[2])], [b for b in bad if not comparable(b[2])],
             c["n_correct"] + c["n_wrong"])
 
 
@@ -51,7 +61,7 @@ def main() -> int:
 
     wrong, flat = defaultdict(set), defaultdict(set)
     for r in table(a.tables, "flags", a.snapshot):
-        if r["atom"] == "CA" and r["resname"] in KNOWN:
+        if r["atom"] == "CA" and comparable(r["resname"]):
             # flags of models after the first are kept aside, so they cannot count as misses
             first = r["model"] in ("", "1")
             key = (r["chain"], r["resnum"], r["resname"])
@@ -87,10 +97,14 @@ def main() -> int:
                 c["found_by_both"] += len(bad & wrong[p])
                 misses += [[p, *k] for k in sorted(wrong[p] - bad)]
                 extra += [[p, *k] for k in sorted(bad - wrong[p] - flat[p])]
-                others.update(k[2] for k in unknown)
+                others.update(k[2] for k in unknown)  # empty since v3.7.0
             out["groups"][name] = {"entries": len(results), "entries_without_legacy_file": len(ids) - len(results), **c,
                                    "wwpdb_only": misses, "chiralfold_only": extra,
-                                   "reported_with_unknown_residue_names": dict(others.most_common())}
+                                   "modified_residues_among_the_agreements": dict(
+                                       Counter(k[2] for p, (bad, _u, _n) in results.items()
+                                               for k in set(bad) & wrong[p]
+                                               if k[2] not in KNOWN).most_common()),
+                                   "reported_for_a_component_with_no_stated_hand": dict(others.most_common())}
     (a.out / "chiralfold_vs_wwpdb.json").write_text(json.dumps(out, indent=1) + "\n")
     for name, g in out["groups"].items():
         print(name, {k: (len(v) if isinstance(v, list) else v) for k, v in g.items()})

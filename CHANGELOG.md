@@ -27,26 +27,34 @@ structures) was wrong in several ways and is replaced.
 - `benchmarks/archive_chirality/`: reads the wwPDB validation reports of dated archive
   copies, follows each flagged centre over time, traces D labels to the first archived
   copy, and compares ChiralFold with the wwPDB flags.
-- `benchmarks/af3_correction_geometry.py`: measures what the AF3 correction does to
-  neighbouring angles.
+- `benchmarks/af3_correction_geometry.py`: measures what each of the two ways of
+  inverting a centre does to the local geometry.
+- `chiralfold/data/ccd_chirality.json`: the hand each PDB chemical component should have
+  at its Cα, measured from the component's own idealised coordinates and checked against
+  its `chem_comp.type` (1,066 L, 120 D). Built by
+  `benchmarks/build_ccd_chirality_table.py`; read through `chiralfold.ccd_chirality`.
 
 ### Changed
 
 - The *Bioinformatics* manuscript is rewritten around the new results. Withdrawn claims:
   "first" or "only" audit, errors "invisible" to existing tools, ">91% coverage", six
   genuine stereochemistry errors, and the statistics on deposition year and clustering.
-- Documentation of `correct_af3_output` now says that it moves only Cα (about 1 Å), which
-  distorts the neighbouring peptide angles. The code is unchanged. Refine the output.
+- `correct_af3_output` no longer moves Cα. It inverts a centre by reflecting Cβ and Hα
+  across the N–Cα–C plane, moves the rest of the side chain rigidly (so a second
+  stereocentre inside it keeps its hand), and turns χ1 to the setting that clashes least.
+  The backbone, every bond length and every bond angle are now left exactly as they were;
+  before, Cα moved about 1 Å and the mean C–N–Cα angle went from 121° to 147°.
+- The auditor and the AF3 correction read the expected hand of a residue from the
+  chemical component dictionary instead of from the ATOM/HETATM record. Correct modified
+  L residues (CSO, CME, KCX, …) are no longer reported as wrong: 79 such reports in the
+  317-entry comparison, now none. Residues whose component has no hand of its own are
+  reported in the new `n_no_expectation` count rather than scored.
+- `correct_chirality` returns `n_skipped` and `side_chains_moved` in every case.
 
 ### Removed
 
 - `benchmarks/independent_d_residue_verification.py`, `classify_d_errors.py`,
   `mmcif_d_residue_expansion.py` and their outputs, which produced the old numbers.
-
-### Known issue
-
-- The auditor guesses the expected hand of a residue name it does not know from the
-  record type, so it can report correct modified L residues (CSO, KCX, …) as wrong.
 
 ## [3.6.0] - 2026-07-31
 
