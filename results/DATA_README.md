@@ -8,69 +8,63 @@ pipeline and auditor benchmarks.
 
 ## D-amino acid chirality verification
 
-`d_residue_verification.csv` — 12,574 rows, one per D-amino acid residue
-encountered in the PDB-wide survey (12,573 checkable + 1
-incomplete-backbone row). Columns:
+`d_residue_verification.csv` — 13,279 rows, one per D-amino-acid residue in the
+1 January 2026 snapshot of the PDB (first model, one conformer per residue). Columns:
 
 | Column | Description |
 |--------|-------------|
-| `pdb_id` | 4-character PDB accession code |
-| `chain` | Chain identifier |
-| `resnum` | Residue sequence number |
-| `resname` | D-amino acid 3-letter code (DAL, DAR, DAS, etc.) |
-| `one_letter` | One-letter amino acid code |
+| `pdb_id`, `deposited`, `released`, `method`, `resolution` | Entry details |
+| `chain`, `resnum`, `icode`, `resname` | Residue, in author numbering |
+| `in_polymer` | Part of a polymer chain (otherwise a ligand) |
+| `altloc`, `occupancy` | Conformer used: the one with the highest summed occupancy |
 | `has_all_atoms` | Whether N, CA, C, CB are all present |
-| `signed_volume` | Signed tetrahedron volume (negative = D, positive = L) |
-| `chirality` | Classification: D, L, flat, or incomplete |
-| `is_error` | True if labelled D but coordinates show L |
-| `n_xyz` / `ca_xyz` / `c_xyz` / `cb_xyz` | Raw atomic coordinates |
+| `signed_volume` | Å³; negative = D, positive = L |
+| `chirality` | `D`, `L`, `planar` (below 1 Å³ either way) or `incomplete` |
+| `is_error` | True if labelled D but the coordinates are L |
+| `wwpdb_ca_flag` | Flag at this Cα in the wwPDB validation report, if any |
+| `n_xyz` / `ca_xyz` / `c_xyz` / `cb_xyz` | Coordinates used |
 
-Signed volume convention:
 ```
 signed_volume = dot(N − CA, cross(C − CA, CB − CA))
 ```
-Negative → D-chirality (expected for D-labelled residues); positive →
-L-chirality (annotation/coordinate mismatch).
 
-`d_residue_verification_summary.json` — Aggregate statistics:
-- 12,573 checkable D-residues across 4,616 PDB files
-- 12,544 correctly D (negative signed volume)
-- **29 D-label/L-coordinate mismatches** in **16 structures**
-- Error rate: **0.23%**
+`d_residue_verification_summary.json` — 13,277 checkable residues; 13,233 D, 16 too flat,
+**28 L in 15 entries** (0.21%). All 28 carry a wwPDB WRONG HAND flag.
 
-## Error classification
+`ccd_code_coverage_summary.csv` — the same counts for each of the 19 codes.
 
-`error_classification.json` — Per-error category assignment cross-referenced against deposition metadata, COMPND records, SEQRES, and primary literature.
+**Correction.** Before this version the table came from a scan of whatever `.pdb` files were
+in `results/`. It included 352 residues from ChiralFold's own mirror-image files and
+24 duplicated rows, missed entries without a legacy-format file, and counted two centres
+that are too flat to call (1KO0, 2H9E) as errors.
 
-`error_taxonomy.csv` and `error_taxonomy_expanded.csv` — Tabular form of the same classification, with the expanded survey adding the post-2005 cases (2RMI, 2W76, 3RIT, 2H9E).
+## Origin and fate of chirality errors (`archive_chirality/`)
 
-`error_table_verified.csv` — Per-structure reclassification table including signed volumes, B-factors, ALTLOC flags, and the biological evidence used to assign the category.
+| File | Contents |
+|------|----------|
+| `mismatch_origins.csv` | For each of the 15 entries: verdict (label or coordinates wrong), evidence, DOI |
+| `d_label_history.csv`, `…_summary.json` | Name of each pre-2012 D residue in its first archived copy |
+| `entries_<date>.csv.gz`, `flags_<date>.csv.gz` | Every chirality flag in every wwPDB validation report of that snapshot |
+| `entry_details_<date>.csv.gz` | Method, processing site and release date of each entry |
+| `flags_by_year_<date>.csv`, `archive_summary_<date>.json` | Flag counts by class and deposition year |
+| `wrong_hand_by_year_method_<date>.csv` | Entries with a wrong-hand L residue, by deposition year and method |
+| `chiralfold_vs_wwpdb.json` | ChiralFold's chirality check against the wwPDB flags on sampled entries |
+| `wrong_hand_atom_names_<date>.csv`, `.json` | Whether the bonds of each wrong-hand L residue show exchanged atom names |
+| `d_residues_named_as_l.csv` | Residues with an L name that the entry itself describes as D (not complete) |
+| `fate_<from>_<to>_<problem>.csv`, `.json` | What became of each Cα flagged in the earlier snapshot |
 
-`error_correlation_data.json` — Mann-Whitney U statistics and deposition-year regressions used in the discussion (U = 278, p = 0.0027 on the initial 12-structure survey).
+`error_classification.json` — counts derived from `mismatch_origins.csv`.
 
-`CLASSIFICATION_README.md` — Narrative description of the four error categories (Stereochem, CCD-Code, Mislabel, Borderline).
+## Superseded files
 
-`DPR_EXPANSION_REPORT.md`, `DPN_DAS_DAL_EXPANSION_REPORT.md`, `TARGETED_EXPANSION_REPORT.md`, `EXPANDED_VERIFICATION_REPORT.md` — Narrative reports documenting how the survey was expanded from the initial 231 PDB files to >91% coverage of each CCD code (4,616 files total).
+Kept for history. They describe the first survey, and their counts and error classes
+(“29 errors in 16 structures”, “6 stereochemistry errors”) are wrong; use the files above.
 
-## Code-level coverage
-
-`ccd_code_coverage_summary.csv` — 18 rows × 12 columns, one row per
-standard D-amino acid CCD code:
-
-| Column | Description |
-|--------|-------------|
-| `ccd_code` | Three-letter CCD code |
-| `rcsb_total_entries` | Total PDB entries containing this code |
-| `entries_surveyed` | Entries downloaded and verified |
-| `coverage_pct` | `entries_surveyed / rcsb_total_entries × 100` |
-| `mmcif_only_unavailable` | Entries only available as mmCIF (excluded) |
-| `residues_checked` | Individual Cα chirality checks |
-| `n_errors` | D-labelled residues with confirmed L-stereochemistry |
-| `n_error_structures` | Distinct PDB IDs containing at least one error |
-| `error_structures` | Semicolon-separated list of those PDB IDs |
-| `error_rate_pct` | `n_errors / residues_checked × 100` |
-| `status` | `error-prone` (n_errors > 0) or `confirmed-clean` |
-| `biological_context` | Plain-English summary |
+`error_taxonomy.csv`, `error_taxonomy_expanded.csv`, `error_table_verified.csv`,
+`error_correlation_data.json`, `CLASSIFICATION_README.md`, `DPR_EXPANSION_REPORT.md`,
+`DPN_DAS_DAL_EXPANSION_REPORT.md`, `TARGETED_EXPANSION_REPORT.md`,
+`EXPANDED_VERIFICATION_REPORT.md`, `robustness_statement.txt`, `bulletproof_outputs/`,
+`d_survey_results.json`, `d_survey_run.log`, `survey_and_docking.png`
 
 ## Benchmark outputs
 
@@ -93,7 +87,8 @@ v3.6.0. Outlier percentages differ on 3 of 363 structures; n=362 Spearman
 `summary.json` — Headline statistics consumed by the paper:
 - 46 total benchmark sequences (31 pure D + 15 diastereomer)
 - 467 chiral residues, 0 violations
-- Canonical Fisher's exact p = **6.66 × 10⁻¹⁴⁴**
+- `fisher_p` is withdrawn: it used an assumed AF3 table and compares a
+  construction rule with a prediction
 
 `benchmark_data.csv`, `batch_results.csv` — Raw per-structure benchmark
 results.
@@ -102,15 +97,6 @@ results.
 `mirror_pipeline_benchmark.png`, `molprobity_comparison.png`,
 `benchmark_results.png`, `comparison_table.png`, `survey_and_docking.png`
 — Publication figures generated by the corresponding benchmark scripts.
-
-`robustness_statement.txt` — Five independent robustness checks
-described in the paper's *Robustness Verification* subsection.
-
-`d_survey/` and `d_survey_results.json`, `d_survey_run.log` —
-PDB-survey raw outputs and run log.
-
-`bulletproof_outputs/` — Per-structure outputs from
-`benchmarks/bulletproof_verification.py`.
 
 `docking/` — Raw outputs from the mirror-binder docking workflow.
 

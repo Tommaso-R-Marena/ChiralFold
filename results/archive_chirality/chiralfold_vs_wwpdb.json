@@ -1,0 +1,83 @@
+{
+ "snapshot": "20260101",
+ "seed": 20260101,
+ "groups": {
+  "D-residue mismatches and flat centres": {
+   "entries": 25,
+   "entries_without_legacy_file": 1,
+   "residues_scored": 14651,
+   "found_by_both": 27,
+   "wwpdb_only": [],
+   "chiralfold_only": [],
+   "modified_residues_among_the_agreements": {},
+   "reported_for_a_component_with_no_stated_hand": {}
+  },
+  "random, flagged": {
+   "entries": 149,
+   "entries_without_legacy_file": 1,
+   "residues_scored": 100401,
+   "found_by_both": 306,
+   "wwpdb_only": [
+    [
+     "3paz",
+     "A",
+     "1",
+     "GLU"
+    ],
+    [
+     "1o6v",
+     "B",
+     "462",
+     "LEU"
+    ],
+    [
+     "2o9u",
+     "X",
+     "1096",
+     "PRO"
+    ],
+    [
+     "2ci8",
+     "A",
+     "286",
+     "LYS"
+    ],
+    [
+     "1ebh",
+     "A",
+     "38",
+     "ALA"
+    ],
+    [
+     "1ebh",
+     "B",
+     "38",
+     "ALA"
+    ]
+   ],
+   "chiralfold_only": [],
+   "modified_residues_among_the_agreements": {
+    "M3L": 2,
+    "HYP": 1,
+    "PHL": 1,
+    "MAA": 1,
+    "FME": 1,
+    "SET": 1,
+    "6ZS": 1,
+    "CAS": 1,
+    "NMM": 1
+   },
+   "reported_for_a_component_with_no_stated_hand": {}
+  },
+  "random, not flagged": {
+   "entries": 138,
+   "entries_without_legacy_file": 12,
+   "residues_scored": 90732,
+   "found_by_both": 0,
+   "wwpdb_only": [],
+   "chiralfold_only": [],
+   "modified_residues_among_the_agreements": {},
+   "reported_for_a_component_with_no_stated_hand": {}
+  }
+ }
+}

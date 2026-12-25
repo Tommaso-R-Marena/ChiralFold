@@ -51,7 +51,7 @@ step-by-step instructions. Quick start:
 ```bash
 python benchmarks/childs2025_comparison.py
 python benchmarks/molprobity_comparison.py
-python benchmarks/independent_d_residue_verification.py
+python benchmarks/reproduce_d_residue_errors.py
 ```
 
 ## Adding a PDB structure to the benchmark set

@@ -10,6 +10,12 @@ For each fixture we check three properties of the correction pipeline:
   2. the corrected coordinates produce a geometrically valid Cα (CA-N, CA-C,
      and CA-Cβ bond lengths within tolerance of the input);
   3. no new violations are introduced (in particular at neighbouring residues).
+
+The geometry tests below use the bundled ubiquitin fragment, which has real
+coordinates and two residues (Ile, Thr) with a second stereocentre in the side
+chain. They pin the properties the correction promises: the backbone does not
+move at all, bond lengths and bond angles are unchanged, and the side chain
+keeps its own internal geometry and its own hand.
 """
 
 from __future__ import annotations
@@ -22,16 +28,24 @@ import numpy as np
 import pytest
 
 from chiralfold.af3_correct import (
+    CLASH_CUTOFF,
     detect_chirality_violations,
     correct_af3_output,
     correct_chirality,
     _estimate_cb,
     _format_coord,
     _parse_pdb_full,
+    _best_chi1,
     _reflect_across_plane,
     _rewrite_atom_coords,
     _signed_volume,
 )
+
+FRAGMENT = Path(__file__).resolve().parents[1] / "chiralfold" / "data" / "examples" / "toy_ubiquitin_fragment.pdb"
+
+#: L residue names in the fragment and the D code for each.
+_D_CODE = {"MET": "MED", "GLN": "DGN", "ILE": "DIL", "PHE": "DPN", "VAL": "DVA",
+           "LYS": "DLY", "THR": "DTH", "LEU": "DLE"}
 
 FIXTURE_DIR = Path(__file__).parent / "fixtures" / "af3_correction"
 FIXTURE_DIR.mkdir(parents=True, exist_ok=True)
@@ -140,15 +154,16 @@ def test_corrected_geometry_preserves_bond_lengths(fixtures):
     coords_before = _read_atom_xyz(inp)
     coords_after = _read_atom_xyz(out)
 
-    # N, C, O, CB positions are not reflected — only CA (and HA if present) is.
-    for name in ("N", "C", "O", "CB"):
+    # The backbone is never moved; Cβ and Hα are.
+    for name in ("N", "CA", "C", "O"):
         np.testing.assert_allclose(
             coords_after[name], coords_before[name], atol=1e-6,
-            err_msg=f"non-CA atom {name} should be unchanged after correction"
+            err_msg=f"backbone atom {name} should be unchanged after correction"
         )
+    assert np.linalg.norm(coords_after["CB"] - coords_before["CB"]) > 1.0
 
-    # CA-N and CA-C distances should be preserved (reflection across the
-    # plane defined by N, C, CB).
+    # Every bond to Cα keeps its length: the reflection is an isometry and it
+    # holds N, Cα and C fixed.
     for partner in ("N", "C", "CB"):
         d_before = np.linalg.norm(coords_before["CA"] - coords_before[partner])
         d_after = np.linalg.norm(coords_after["CA"] - coords_after[partner])
@@ -156,7 +171,7 @@ def test_corrected_geometry_preserves_bond_lengths(fixtures):
             f"CA-{partner} bond length changed: {d_before:.4f} -> {d_after:.4f}"
         )
 
-    # Signed volume should flip sign cleanly.
+    # Signed volume inverts, and keeps its magnitude.
     sv_before = _signed_volume(
         coords_before["CA"], coords_before["N"],
         coords_before["C"], coords_before["CB"],
@@ -165,9 +180,155 @@ def test_corrected_geometry_preserves_bond_lengths(fixtures):
         coords_after["CA"], coords_after["N"],
         coords_after["C"], coords_after["CB"],
     )
-    assert sv_before * sv_after < 0, (
-        f"Signed volume did not invert: {sv_before:.4f} -> {sv_after:.4f}"
+    assert sv_before == pytest.approx(-sv_after, abs=1e-3), (
+        f"Signed volume did not invert cleanly: {sv_before:.4f} -> {sv_after:.4f}"
     )
+
+
+# ----- Geometry on a real fragment ---------------------------------------
+
+def _fragment_with_d_labels(path, resnums):
+    """The bundled ubiquitin fragment with *resnums* relabelled as D residues.
+
+    The coordinates stay L, which is exactly what an AF3 chirality violation
+    looks like: a D residue was asked for and an L one came back.
+    """
+    out = []
+    for line in FRAGMENT.read_text().splitlines(keepends=True):
+        if line.startswith("ATOM  ") and int(line[22:26]) in resnums:
+            line = line[:17] + _D_CODE[line[17:20]] + line[20:]
+        out.append(line)
+    path.write_text("".join(out))
+    return path
+
+
+def _residue_xyz(path):
+    """``{(resnum, atom name): xyz}`` for a small PDB."""
+    coords = {}
+    for line in Path(path).read_text().splitlines():
+        if line.startswith(("ATOM  ", "HETATM")) and len(line) >= 54:
+            coords[int(line[22:26]), line[12:16].strip()] = np.array(
+                [float(line[30:38]), float(line[38:46]), float(line[46:54])]
+            )
+    return coords
+
+
+def _angle(a, b, c):
+    u, v = a - b, c - b
+    cos = u @ v / (np.linalg.norm(u) * np.linalg.norm(v))
+    return float(np.degrees(np.arccos(np.clip(cos, -1.0, 1.0))))
+
+
+def test_correction_leaves_the_backbone_exactly_where_it_was(tmp_path):
+    """Releases up to v3.6.0 reflected Cα, which bent the neighbouring angles.
+
+    On this fragment that moved Cα by about 1 Å and drove C-N-Cα from 121° to
+    147°. The correction now moves the side chain instead, so every backbone
+    atom, bond angle and peptide bond is left exactly as deposited.
+    """
+    src = _fragment_with_d_labels(tmp_path / "d_labelled.pdb", {3, 5, 7})
+    out = tmp_path / "corrected.pdb"
+    result = correct_af3_output(str(src), str(out))
+
+    assert result["before"]["n_violations"] == 3
+    assert result["after"]["n_violations"] == 0
+    assert result["correction"]["side_chains_moved"] == 3
+
+    before, after = _residue_xyz(src), _residue_xyz(out)
+    for (resnum, name), xyz in before.items():
+        if name in ("N", "CA", "C", "O"):
+            np.testing.assert_array_equal(
+                after[resnum, name], xyz,
+                err_msg=f"backbone atom {name} of residue {resnum} moved",
+            )
+
+    for i in (3, 5, 7):
+        assert _angle(before[i - 1, "C"], before[i, "N"], before[i, "CA"]) == pytest.approx(
+            _angle(after[i - 1, "C"], after[i, "N"], after[i, "CA"]), abs=1e-6
+        )
+        assert _angle(before[i, "CA"], before[i, "C"], before[i + 1, "N"]) == pytest.approx(
+            _angle(after[i, "CA"], after[i, "C"], after[i + 1, "N"]), abs=1e-6
+        )
+
+
+def test_correction_keeps_the_side_chain_rigid_and_its_own_hand(tmp_path):
+    """Isoleucine 3 has a second stereocentre at Cβ, which must not invert.
+
+    Mirroring the whole side chain would invert it; the side chain is moved
+    by a proper rotation instead, so every internal distance and the hand at Cβ
+    survive.
+    """
+    src = _fragment_with_d_labels(tmp_path / "ile_d.pdb", {3})
+    out = tmp_path / "ile_corrected.pdb"
+    correct_af3_output(str(src), str(out))
+    before, after = _residue_xyz(src), _residue_xyz(out)
+
+    names = [n for (r, n) in before if r == 3 and n not in ("N", "CA", "C", "O")]
+    assert set(names) >= {"CB", "CG1", "CG2", "CD1"}
+    for a in names:
+        for b in names:
+            d_before = np.linalg.norm(before[3, a] - before[3, b])
+            d_after = np.linalg.norm(after[3, a] - after[3, b])
+            assert d_before == pytest.approx(d_after, abs=1e-3), f"{a}-{b} changed"
+
+    def cb_hand(x):
+        return _signed_volume(x[3, "CB"], x[3, "CA"], x[3, "CG1"], x[3, "CG2"])
+
+    assert cb_hand(before) * cb_hand(after) > 0, "the Cβ stereocentre inverted"
+    # 5e-3 Å³: a PDB line carries three decimals, and a triple product turns
+    # that 5e-4 Å of rounding per coordinate into about 1e-3 Å³.
+    assert cb_hand(before) == pytest.approx(cb_hand(after), abs=5e-3)
+
+
+def test_chi1_turns_the_side_chain_away_from_a_clash():
+    """χ1 is free, so a blocked rotation is turned until it is not blocked."""
+    from scipy.spatial import cKDTree
+
+    class _Stub:
+        def __init__(self, name, xyz, line_idx):
+            self.name, self.line_idx, self.element = name, line_idx, "C"
+            self.xyz = np.asarray(xyz, dtype=float)
+
+    ca, cb = np.array([0.0, 0.0, 0.0]), np.array([1.53, 0.0, 0.0])
+    cg = np.array([2.1, 1.4, 0.0])           # χ1 = 0 position
+    blocker = cg + np.array([0.0, 0.1, 0.1])  # 0.14 Å away: a hard clash
+    environment = (cKDTree(np.array([blocker])), np.array([99]), 7)
+
+    placed = {5: cg}
+    chosen = _best_chi1(placed, [_Stub("CG", cg, 5)], ca, cb, environment)
+
+    assert np.linalg.norm(chosen[5] - blocker) > CLASH_CUTOFF
+    assert np.linalg.norm(chosen[5] - cb) == pytest.approx(np.linalg.norm(cg - cb), abs=1e-6)
+    assert np.linalg.norm(chosen[5] - ca) == pytest.approx(np.linalg.norm(cg - ca), abs=1e-6)
+
+
+# ----- Expected hand comes from the component dictionary ------------------
+
+def test_modified_l_residue_on_a_hetatm_record_is_not_a_violation(tmp_path):
+    """The false alarm that this fixes: CSO is an L residue stored as HETATM.
+
+    Up to v3.6.0 the expected hand came from the record type, so every modified
+    L residue was reported as a D residue with L coordinates.
+    """
+    pdb = tmp_path / "cso.pdb"
+    pdb.write_text(_L_ALA_CORRECT.replace("ATOM  ", "HETATM").replace("ALA", "CSO"))
+
+    report = detect_chirality_violations(str(pdb))
+
+    assert report["n_checked"] == 1
+    assert report["n_violations"] == 0
+
+
+def test_component_with_no_hand_of_its_own_is_left_unchecked(tmp_path):
+    """AIB has two methyls on Cα: neither hand is right or wrong."""
+    pdb = tmp_path / "aib.pdb"
+    pdb.write_text(_L_ALA_CORRECT.replace("ATOM  ", "HETATM").replace("ALA", "AIB"))
+
+    report = detect_chirality_violations(str(pdb))
+
+    assert report["n_checked"] == 0
+    assert report["n_no_expectation"] == 1
+    assert report["n_violations"] == 0
 
 
 def test_correction_is_noop_on_clean_input(fixtures):
@@ -286,6 +447,8 @@ def test_correct_chirality_noop_copies_clean_input(fixtures):
 
     assert result == {
         "n_corrected": 0,
+        "n_skipped": 0,
+        "side_chains_moved": 0,
         "violations_before": 0,
         "violations_after": 0,
         "output_path": str(out),

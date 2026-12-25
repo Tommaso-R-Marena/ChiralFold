@@ -1,7 +1,9 @@
 """Schema / smoke tests that Colab dashboards and notebooks stay publication-ready."""
 from __future__ import annotations
 
+import csv
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -25,44 +27,33 @@ def test_af3_benchmark_schema_matches_dashboard():
         assert "after" not in s  # guard against regressing to broken key
 
 
-def test_mmcif_reverification_matches_legacy_survey():
-    legacy = json.loads(_read_text(ROOT / "results/d_residue_verification_summary.json"))
-    mmcif = json.loads(_read_text(ROOT / "results/mmcif_d_residue_expansion_summary.json"))
-    known = mmcif.get("known_error_cohort") or {}
-    # Back-compat: older summaries only had top-level n_structures == 16
-    n_known = known.get("n_structures", mmcif.get("n_structures"))
-    n_known_errors = known.get("n_errors", mmcif.get("n_errors"))
-    error_pdbs = set(known.get("error_pdbs") or mmcif.get("error_pdbs") or [])
-    assert n_known == 16
-    assert n_known_errors == legacy["l_error"] == 29
-    assert error_pdbs == set(legacy["errors_by_structure"])
-    assert mmcif.get("matches_legacy_survey_errors") in (True, None)
+def test_survey_rows_are_unique_pdb_entries():
+    """The first survey swept in ChiralFold's own mirror files and counted 3IWY twice."""
+    with (ROOT / "results/d_residue_verification.csv").open(newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    assert not [r["pdb_id"] for r in rows if not re.fullmatch(r"[0-9][0-9A-Z]{3}", r["pdb_id"])]
+    keys = [(r["pdb_id"], r["chain"], r["resnum"], r["icode"], r["resname"]) for r in rows]
+    assert len(set(keys)) == len(keys)
 
 
-def test_mmcif_universe_survey_artifacts():
-    mmcif = json.loads(_read_text(ROOT / "results/mmcif_d_residue_expansion_summary.json"))
-    assert mmcif["mode"] in ("universe", "both", "known-errors")
-    universe_ids = ROOT / "results/mmcif_only_universe_ids.json"
-    if mmcif["mode"] in ("universe", "both"):
-        assert universe_ids.is_file()
-        disc = json.loads(_read_text(universe_ids))
-        assert disc["n_mmcif_only"] >= 1
-        assert disc["n_universe_entries"] >= disc["n_mmcif_only"]
-        uni = mmcif.get("universe_cohort") or {}
-        assert uni.get("n_structures_requested", 0) >= 1
+def test_every_mismatch_has_an_origin_and_a_wwpdb_flag():
+    survey = json.loads(_read_text(ROOT / "results/d_residue_verification_summary.json"))
+    with (ROOT / "results/archive_chirality/mismatch_origins.csv").open(newline="", encoding="utf-8") as f:
+        origins = list(csv.DictReader(f))
+    found = {(e["pdb_id"], f"{e['chain']}{e['resnum']}") for e in survey["errors"]}
+    assert {(r["pdb_id"], x) for r in origins for x in r["residues"].split(";")} == found
+    assert survey["l_errors_flagged_by_wwpdb"] == survey["l_error"]
 
 
 def test_colab_manifest_is_current():
     m = json.loads(_read_text(ROOT / "results/colab_integrated_manifest.json"))
     assert m["chiralfold_version"] == "3.6.0"
     assert "in progress" not in m["interpretation"]["aristotle_lean"].lower()
-    assert "mmcif_reverification" in m["interpretation"]
-    assert "9BC4" in m["interpretation"]["mmcif_reverification"] or "universe" in m["interpretation"]["mmcif_reverification"].lower()
-    run_ids = {r["id"] for r in m["runs"]}
-    assert "mmcif_reverification" in run_ids
-    assert m["headline_metrics"]["d_residue_survey"]["pdb_files"] == 4623
-    assert m["headline_metrics"]["mmcif_universe"]["known_errors_recovered"] == 29
-    assert m["headline_metrics"]["mmcif_universe"]["n_mmcif_only"] >= 1
+    survey = json.loads(_read_text(ROOT / "results/d_residue_verification_summary.json"))
+    metrics = m["headline_metrics"]["d_residue_survey"]
+    assert metrics["residues_checked"] == survey["checkable_residues"]
+    assert metrics["errors"] == survey["l_error"]
+    assert metrics["structures_with_errors"] == len(survey["errors_by_structure"])
 
 
 def test_dashboard_notebook_has_fixed_af3_key():
@@ -76,7 +67,6 @@ def test_dashboard_notebook_has_fixed_af3_key():
     assert "d_survey['checkable_residues']" in src
     assert "d['checkable_residues']" not in src
     assert "colab_integrated_manifest.json" in src
-    assert "mmcif_d_residue_expansion_summary.json" in src
     assert "experimental_validation_report.json" in src
     assert "af3_resource_benchmark.json" in src
 
@@ -86,9 +76,8 @@ def test_mmcif_colab_notebook_exists():
     assert path.is_file()
     nb = json.loads(_read_text(path))
     src = "\n".join("".join(c.get("source", [])) for c in nb["cells"])
-    assert "mmcif_d_residue_expansion.py" in src
+    assert "survey_d_residues.py" in src
     assert "gemmi" in src
-    assert "--mode" in src or "universe" in src.lower()
 
 
 def test_demo_notebooks_prefer_pypi_install():

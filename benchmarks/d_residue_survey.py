@@ -1,4 +1,7 @@
 """
+SUPERSEDED: reports the first D-residue survey, whose counts and error classes were wrong.
+Use benchmarks/archive_chirality/ instead.
+
 D-residue PDB Chirality Survey
 ================================
 Downloads up to 200 PDB structures containing D-amino acid residues,

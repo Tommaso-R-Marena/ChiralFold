@@ -1,0 +1,21 @@
+{
+  "baseline": "20170101",
+  "latest": "20260101",
+  "problem": "PLANAR",
+  "centres": 3287,
+  "entries": 1016,
+  "reports_without_entry_left_out": [],
+  "centre_outcomes": {
+    "still flagged": 3281,
+    "entry withdrawn": 4,
+    "not measurable": 2
+  },
+  "still_flagged_measured": 3268,
+  "still_flagged_wrong_hand_by_our_test": 11,
+  "still_flagged_too_flat_by_our_test": 3257,
+  "entries_with_no_centre_fixed": 1011,
+  "entries_with_some_centres_fixed": 0,
+  "entries_with_nothing_left_wrong": 2,
+  "entries_withdrawn": 3,
+  "new_in_latest_among_baseline_entries": 17
+}

@@ -18,11 +18,11 @@ Supplementary: compile `supplementary_material.tex` as a second document (or upl
 
 ## Contents
 
-- `chiralfold_bioinformatics.tex` — main paper (≤7 pages target; currently 7)
-- `supplementary_material.tex` — methods (clashscore, fetch/I/O, performance & scaling, implementation correctness audit) + Lean Notes S1 + extended figures
-- `figures/fig1`–`fig8` PNGs (300 DPI; `fig8` = implementation performance)
+- `chiralfold_bioinformatics.tex` — main paper (≤7 pages target; see `check_latex_overflow.sh`)
+- `supplementary_material.tex` — methods (archive scan, fate, label history, tool checks, performance), Lean Notes S1, tables and figures
+- `figures/` PNGs (300 DPI): `fig1_errors_by_year` and `fig2_signed_volume` in the main text; `fig4`, `fig6`, `fig7`, `fig8` in the supplement
 - `references.bib`, OUP class/bst
-- Bundled `data/` for figure regeneration (includes `molprobity_comparison.json`, `performance_benchmark.json`, `performance_comparison.json`, `altloc_policy_sensitivity.json`)
+- Bundled `data/` for figure regeneration (D-residue survey, yearly error counts, evidence table, benchmark outputs)
 
 ## Local rebuild of the zip
 

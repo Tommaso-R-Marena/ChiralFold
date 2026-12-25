@@ -1,0 +1,177 @@
+{
+  "snapshot": "20260101",
+  "reports": 246900,
+  "residues": 349546453,
+  "centres": {
+    "wrong_hand_L_label_CA": 2166,
+    "wrong_hand_D_label_CA": 28,
+    "wrong_hand_side_chain": 868,
+    "wrong_hand_other": 20986,
+    "planar_L_label_CA": 4030,
+    "planar_D_label_CA": 7,
+    "planar_side_chain": 452,
+    "planar_other": 70656
+  },
+  "entries": {
+    "wrong_hand_L_label_CA": 541,
+    "wrong_hand_D_label_CA": 15,
+    "wrong_hand_side_chain": 319,
+    "wrong_hand_other": 3624,
+    "planar_L_label_CA": 1135,
+    "planar_D_label_CA": 5,
+    "planar_side_chain": 238,
+    "planar_other": 3059
+  },
+  "wrong_hand_L_label_CA_top10_entries": [
+    [
+      "3iyf",
+      416
+    ],
+    [
+      "4v6w",
+      196
+    ],
+    [
+      "4udf",
+      60
+    ],
+    [
+      "6p3e",
+      54
+    ],
+    [
+      "6z7n",
+      43
+    ],
+    [
+      "5ijn",
+      36
+    ],
+    [
+      "5ijo",
+      36
+    ],
+    [
+      "1vnd",
+      29
+    ],
+    [
+      "4uud",
+      28
+    ],
+    [
+      "7per",
+      28
+    ]
+  ],
+  "wrong_hand_L_label_CA_share_in_top10_entries": 0.428,
+  "wrong_hand_L_label_CA_entries_with_one": 327,
+  "xray_entries_with_wrong_hand_L_label_CA": {
+    "PDBE, deposited 2006-2009": {
+      "entries": 3808,
+      "with_wrong_hand": 43,
+      "percent": 1.129
+    },
+    "PDBE, deposited 2010-2013": {
+      "entries": 5550,
+      "with_wrong_hand": 7,
+      "percent": 0.126
+    },
+    "PDBJ, deposited 2006-2009": {
+      "entries": 6235,
+      "with_wrong_hand": 37,
+      "percent": 0.593
+    },
+    "PDBJ, deposited 2010-2013": {
+      "entries": 6442,
+      "with_wrong_hand": 1,
+      "percent": 0.016
+    },
+    "RCSB, deposited 2006-2009": {
+      "entries": 15003,
+      "with_wrong_hand": 77,
+      "percent": 0.513
+    },
+    "RCSB, deposited 2010-2013": {
+      "entries": 20876,
+      "with_wrong_hand": 5,
+      "percent": 0.024
+    },
+    "all, deposited 2006-2009": {
+      "entries": 25046,
+      "with_wrong_hand": 157,
+      "percent": 0.627
+    },
+    "all, deposited 2010-2013": {
+      "entries": 32868,
+      "with_wrong_hand": 13,
+      "percent": 0.04
+    },
+    "by_quarter_of_deposition [entries, with_wrong_hand]": {
+      "2008 Q1": [
+        1448,
+        9
+      ],
+      "2008 Q2": [
+        1394,
+        8
+      ],
+      "2008 Q3": [
+        1641,
+        14
+      ],
+      "2008 Q4": [
+        1484,
+        13
+      ],
+      "2009 Q1": [
+        1781,
+        6
+      ],
+      "2009 Q2": [
+        1794,
+        7
+      ],
+      "2009 Q3": [
+        1809,
+        6
+      ],
+      "2009 Q4": [
+        1745,
+        4
+      ],
+      "2010 Q1": [
+        1806,
+        1
+      ],
+      "2010 Q2": [
+        1986,
+        0
+      ],
+      "2010 Q3": [
+        1953,
+        0
+      ],
+      "2010 Q4": [
+        1799,
+        0
+      ],
+      "2011 Q1": [
+        1865,
+        0
+      ],
+      "2011 Q2": [
+        1993,
+        0
+      ],
+      "2011 Q3": [
+        2089,
+        0
+      ],
+      "2011 Q4": [
+        1885,
+        1
+      ]
+    }
+  }
+}

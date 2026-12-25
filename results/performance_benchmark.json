@@ -1,13 +1,13 @@
 {
-  "generated_utc": "2026-07-31T00:11:50+00:00",
+  "generated_utc": "2026-12-24T22:22:26+00:00",
   "environment": {
-    "python": "3.11.15",
-    "platform": "Linux-6.18.5-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
     "machine": "x86_64",
     "cpu_count": 4,
-    "numpy": "2.4.6",
-    "scipy": "1.17.1",
-    "git_commit": "017f5a7"
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "git_commit": "e3ef013"
   },
   "base_structure": "3IWY.pdb",
   "tile_spacing_angstrom": 80.0,
@@ -18,64 +18,64 @@
       "n_residues": 189,
       "source_records": 1701,
       "audit_pdb": {
-        "median_ms": 23.5365,
-        "min_ms": 22.7559,
-        "max_ms": 24.9968,
-        "stdev_ms": 0.8233,
-        "repeats": 7
+        "median_ms": 17.2223,
+        "min_ms": 16.7997,
+        "max_ms": 20.1122,
+        "stdev_ms": 0.8985,
+        "repeats": 11
       },
       "parse": {
-        "median_ms": 5.4195,
-        "min_ms": 5.2676,
-        "max_ms": 5.9161,
-        "stdev_ms": 0.2159,
-        "repeats": 7
+        "median_ms": 4.8683,
+        "min_ms": 4.7163,
+        "max_ms": 4.97,
+        "stdev_ms": 0.0669,
+        "repeats": 11
       },
       "residue_table": {
-        "median_ms": 0.5944,
-        "min_ms": 0.562,
-        "max_ms": 0.7837,
-        "stdev_ms": 0.0796,
-        "repeats": 7
+        "median_ms": 0.4435,
+        "min_ms": 0.4017,
+        "max_ms": 0.5035,
+        "stdev_ms": 0.0321,
+        "repeats": 11
       },
       "chirality": {
-        "median_ms": 0.1165,
-        "min_ms": 0.0841,
-        "max_ms": 0.145,
-        "stdev_ms": 0.024,
-        "repeats": 7
+        "median_ms": 0.0816,
+        "min_ms": 0.0762,
+        "max_ms": 0.1094,
+        "stdev_ms": 0.0123,
+        "repeats": 11
       },
       "bond_geometry": {
-        "median_ms": 0.3209,
-        "min_ms": 0.3031,
-        "max_ms": 0.369,
-        "stdev_ms": 0.0236,
-        "repeats": 7
+        "median_ms": 0.1424,
+        "min_ms": 0.139,
+        "max_ms": 0.1859,
+        "stdev_ms": 0.0138,
+        "repeats": 11
       },
       "ramachandran": {
-        "median_ms": 0.4771,
-        "min_ms": 0.4129,
-        "max_ms": 0.525,
-        "stdev_ms": 0.0397,
-        "repeats": 7
+        "median_ms": 0.2544,
+        "min_ms": 0.2363,
+        "max_ms": 0.4155,
+        "stdev_ms": 0.0511,
+        "repeats": 11
       },
       "planarity": {
-        "median_ms": 0.2135,
-        "min_ms": 0.1854,
-        "max_ms": 0.2787,
-        "stdev_ms": 0.0328,
-        "repeats": 7
+        "median_ms": 0.1316,
+        "min_ms": 0.1226,
+        "max_ms": 0.1758,
+        "stdev_ms": 0.0173,
+        "repeats": 11
       },
       "clashes": {
-        "median_ms": 14.2274,
-        "min_ms": 12.7914,
-        "max_ms": 30.5759,
-        "stdev_ms": 6.5385,
-        "repeats": 7
+        "median_ms": 9.4063,
+        "min_ms": 9.2241,
+        "max_ms": 9.7482,
+        "stdev_ms": 0.1523,
+        "repeats": 11
       },
       "overall_score": 79.6,
       "clash_score": 13.22,
-      "us_per_atom": 14.812
+      "us_per_atom": 10.838
     },
     {
       "copies": 2,
@@ -83,64 +83,64 @@
       "n_residues": 378,
       "source_records": 3402,
       "audit_pdb": {
-        "median_ms": 47.1165,
-        "min_ms": 44.8721,
-        "max_ms": 73.3375,
-        "stdev_ms": 10.1973,
-        "repeats": 7
+        "median_ms": 35.6108,
+        "min_ms": 34.7233,
+        "max_ms": 51.9474,
+        "stdev_ms": 4.9819,
+        "repeats": 11
       },
       "parse": {
-        "median_ms": 12.5758,
-        "min_ms": 11.2714,
-        "max_ms": 30.9429,
-        "stdev_ms": 7.043,
-        "repeats": 7
+        "median_ms": 9.6673,
+        "min_ms": 9.4134,
+        "max_ms": 9.9285,
+        "stdev_ms": 0.1783,
+        "repeats": 11
       },
       "residue_table": {
-        "median_ms": 1.4437,
-        "min_ms": 1.2391,
-        "max_ms": 1.5851,
-        "stdev_ms": 0.1413,
-        "repeats": 7
+        "median_ms": 0.9107,
+        "min_ms": 0.8613,
+        "max_ms": 0.9927,
+        "stdev_ms": 0.0425,
+        "repeats": 11
       },
       "chirality": {
-        "median_ms": 0.1427,
-        "min_ms": 0.1111,
-        "max_ms": 0.2117,
-        "stdev_ms": 0.0405,
-        "repeats": 7
+        "median_ms": 0.1169,
+        "min_ms": 0.1112,
+        "max_ms": 0.1675,
+        "stdev_ms": 0.0173,
+        "repeats": 11
       },
       "bond_geometry": {
-        "median_ms": 0.4537,
-        "min_ms": 0.4147,
-        "max_ms": 0.5231,
-        "stdev_ms": 0.0397,
-        "repeats": 7
+        "median_ms": 0.1928,
+        "min_ms": 0.1869,
+        "max_ms": 0.2366,
+        "stdev_ms": 0.0169,
+        "repeats": 11
       },
       "ramachandran": {
-        "median_ms": 0.6067,
-        "min_ms": 0.5782,
-        "max_ms": 0.6377,
-        "stdev_ms": 0.0229,
-        "repeats": 7
+        "median_ms": 0.3215,
+        "min_ms": 0.2953,
+        "max_ms": 0.3638,
+        "stdev_ms": 0.0249,
+        "repeats": 11
       },
       "planarity": {
-        "median_ms": 0.2974,
-        "min_ms": 0.2783,
-        "max_ms": 0.3666,
-        "stdev_ms": 0.0324,
-        "repeats": 7
+        "median_ms": 0.2044,
+        "min_ms": 0.2005,
+        "max_ms": 0.2443,
+        "stdev_ms": 0.0133,
+        "repeats": 11
       },
       "clashes": {
-        "median_ms": 28.483,
-        "min_ms": 27.7906,
-        "max_ms": 29.8641,
-        "stdev_ms": 0.7696,
-        "repeats": 7
+        "median_ms": 20.0277,
+        "min_ms": 19.5882,
+        "max_ms": 25.0672,
+        "stdev_ms": 1.5378,
+        "repeats": 11
       },
       "overall_score": 79.6,
       "clash_score": 13.22,
-      "us_per_atom": 14.826
+      "us_per_atom": 11.205
     },
     {
       "copies": 4,
@@ -148,64 +148,64 @@
       "n_residues": 756,
       "source_records": 6804,
       "audit_pdb": {
-        "median_ms": 114.9373,
-        "min_ms": 96.3161,
-        "max_ms": 161.2921,
-        "stdev_ms": 23.8392,
-        "repeats": 7
+        "median_ms": 74.7129,
+        "min_ms": 71.8379,
+        "max_ms": 90.2956,
+        "stdev_ms": 5.0107,
+        "repeats": 11
       },
       "parse": {
-        "median_ms": 25.0952,
-        "min_ms": 24.0908,
-        "max_ms": 47.2919,
-        "stdev_ms": 9.9782,
-        "repeats": 7
+        "median_ms": 21.5045,
+        "min_ms": 19.5755,
+        "max_ms": 33.7386,
+        "stdev_ms": 5.8212,
+        "repeats": 11
       },
       "residue_table": {
-        "median_ms": 2.6169,
-        "min_ms": 2.5268,
-        "max_ms": 3.5245,
-        "stdev_ms": 0.3493,
-        "repeats": 7
+        "median_ms": 2.9857,
+        "min_ms": 2.8542,
+        "max_ms": 3.2548,
+        "stdev_ms": 0.1052,
+        "repeats": 11
       },
       "chirality": {
-        "median_ms": 0.2712,
-        "min_ms": 0.2012,
-        "max_ms": 0.3886,
-        "stdev_ms": 0.0691,
-        "repeats": 7
+        "median_ms": 0.3428,
+        "min_ms": 0.3206,
+        "max_ms": 0.4218,
+        "stdev_ms": 0.0322,
+        "repeats": 11
       },
       "bond_geometry": {
-        "median_ms": 0.7473,
-        "min_ms": 0.7167,
-        "max_ms": 0.8643,
-        "stdev_ms": 0.0488,
-        "repeats": 7
+        "median_ms": 0.5594,
+        "min_ms": 0.4818,
+        "max_ms": 0.6944,
+        "stdev_ms": 0.0713,
+        "repeats": 11
       },
       "ramachandran": {
-        "median_ms": 0.8783,
-        "min_ms": 0.7929,
-        "max_ms": 0.9189,
+        "median_ms": 0.8004,
+        "min_ms": 0.7409,
+        "max_ms": 0.8745,
         "stdev_ms": 0.0437,
-        "repeats": 7
+        "repeats": 11
       },
       "planarity": {
-        "median_ms": 0.5192,
-        "min_ms": 0.4757,
-        "max_ms": 0.5898,
-        "stdev_ms": 0.0416,
-        "repeats": 7
+        "median_ms": 0.6468,
+        "min_ms": 0.6022,
+        "max_ms": 0.7425,
+        "stdev_ms": 0.0471,
+        "repeats": 11
       },
       "clashes": {
-        "median_ms": 62.4686,
-        "min_ms": 57.1493,
-        "max_ms": 83.0871,
-        "stdev_ms": 9.1609,
-        "repeats": 7
+        "median_ms": 45.0964,
+        "min_ms": 42.9961,
+        "max_ms": 69.128,
+        "stdev_ms": 9.6784,
+        "repeats": 11
       },
       "overall_score": 79.6,
       "clash_score": 13.22,
-      "us_per_atom": 18.083
+      "us_per_atom": 11.755
     },
     {
       "copies": 8,
@@ -213,64 +213,64 @@
       "n_residues": 1512,
       "source_records": 13608,
       "audit_pdb": {
-        "median_ms": 232.4792,
-        "min_ms": 201.5404,
-        "max_ms": 277.0603,
-        "stdev_ms": 25.7012,
-        "repeats": 7
+        "median_ms": 161.9832,
+        "min_ms": 156.9097,
+        "max_ms": 191.7688,
+        "stdev_ms": 11.6764,
+        "repeats": 11
       },
       "parse": {
-        "median_ms": 52.409,
-        "min_ms": 49.24,
-        "max_ms": 74.219,
-        "stdev_ms": 11.5988,
-        "repeats": 7
+        "median_ms": 44.1384,
+        "min_ms": 41.6112,
+        "max_ms": 138.3586,
+        "stdev_ms": 28.7287,
+        "repeats": 11
       },
       "residue_table": {
-        "median_ms": 5.4489,
-        "min_ms": 5.3096,
-        "max_ms": 6.2868,
-        "stdev_ms": 0.3479,
-        "repeats": 7
+        "median_ms": 7.3353,
+        "min_ms": 6.5629,
+        "max_ms": 8.1709,
+        "stdev_ms": 0.4754,
+        "repeats": 11
       },
       "chirality": {
-        "median_ms": 0.3475,
-        "min_ms": 0.3148,
-        "max_ms": 0.5211,
-        "stdev_ms": 0.0842,
-        "repeats": 7
+        "median_ms": 0.7863,
+        "min_ms": 0.7036,
+        "max_ms": 0.9757,
+        "stdev_ms": 0.0793,
+        "repeats": 11
       },
       "bond_geometry": {
-        "median_ms": 1.2289,
-        "min_ms": 1.165,
-        "max_ms": 1.3075,
-        "stdev_ms": 0.0513,
-        "repeats": 7
+        "median_ms": 0.9341,
+        "min_ms": 0.8939,
+        "max_ms": 1.0315,
+        "stdev_ms": 0.0411,
+        "repeats": 11
       },
       "ramachandran": {
-        "median_ms": 1.4422,
-        "min_ms": 1.3704,
-        "max_ms": 1.4868,
-        "stdev_ms": 0.0414,
-        "repeats": 7
+        "median_ms": 1.4092,
+        "min_ms": 1.2867,
+        "max_ms": 1.9161,
+        "stdev_ms": 0.2091,
+        "repeats": 11
       },
       "planarity": {
-        "median_ms": 0.9956,
-        "min_ms": 0.9328,
-        "max_ms": 1.1139,
-        "stdev_ms": 0.0616,
-        "repeats": 7
+        "median_ms": 1.368,
+        "min_ms": 1.241,
+        "max_ms": 1.6708,
+        "stdev_ms": 0.1308,
+        "repeats": 11
       },
       "clashes": {
-        "median_ms": 131.4306,
-        "min_ms": 122.7315,
-        "max_ms": 149.4615,
-        "stdev_ms": 10.7284,
-        "repeats": 7
+        "median_ms": 162.5951,
+        "min_ms": 118.2759,
+        "max_ms": 199.1408,
+        "stdev_ms": 26.9884,
+        "repeats": 11
       },
       "overall_score": 79.6,
       "clash_score": 13.22,
-      "us_per_atom": 18.288
+      "us_per_atom": 12.743
     },
     {
       "copies": 16,
@@ -278,64 +278,64 @@
       "n_residues": 3024,
       "source_records": 27216,
       "audit_pdb": {
-        "median_ms": 468.0821,
-        "min_ms": 440.4309,
-        "max_ms": 494.5844,
-        "stdev_ms": 19.9626,
-        "repeats": 7
+        "median_ms": 509.15,
+        "min_ms": 383.446,
+        "max_ms": 629.8133,
+        "stdev_ms": 76.6969,
+        "repeats": 11
       },
       "parse": {
-        "median_ms": 128.6378,
-        "min_ms": 103.0959,
-        "max_ms": 138.0873,
-        "stdev_ms": 11.0809,
-        "repeats": 7
+        "median_ms": 154.9476,
+        "min_ms": 118.6836,
+        "max_ms": 211.0014,
+        "stdev_ms": 29.3198,
+        "repeats": 11
       },
       "residue_table": {
-        "median_ms": 9.4022,
-        "min_ms": 9.2106,
-        "max_ms": 10.9036,
-        "stdev_ms": 0.6099,
-        "repeats": 7
+        "median_ms": 9.9306,
+        "min_ms": 9.1246,
+        "max_ms": 11.2306,
+        "stdev_ms": 0.7204,
+        "repeats": 11
       },
       "chirality": {
-        "median_ms": 1.2268,
-        "min_ms": 0.9131,
-        "max_ms": 1.4219,
-        "stdev_ms": 0.1817,
-        "repeats": 7
+        "median_ms": 0.8633,
+        "min_ms": 0.7928,
+        "max_ms": 0.9962,
+        "stdev_ms": 0.0553,
+        "repeats": 11
       },
       "bond_geometry": {
-        "median_ms": 2.902,
-        "min_ms": 2.5402,
-        "max_ms": 3.2774,
-        "stdev_ms": 0.2512,
-        "repeats": 7
+        "median_ms": 0.9851,
+        "min_ms": 0.944,
+        "max_ms": 1.0746,
+        "stdev_ms": 0.037,
+        "repeats": 11
       },
       "ramachandran": {
-        "median_ms": 3.6128,
-        "min_ms": 3.5288,
-        "max_ms": 3.6936,
-        "stdev_ms": 0.0602,
-        "repeats": 7
+        "median_ms": 2.3337,
+        "min_ms": 1.468,
+        "max_ms": 2.5329,
+        "stdev_ms": 0.4622,
+        "repeats": 11
       },
       "planarity": {
-        "median_ms": 2.84,
-        "min_ms": 2.4797,
-        "max_ms": 3.0361,
-        "stdev_ms": 0.1706,
-        "repeats": 7
+        "median_ms": 2.6662,
+        "min_ms": 1.6552,
+        "max_ms": 2.9641,
+        "stdev_ms": 0.529,
+        "repeats": 11
       },
       "clashes": {
-        "median_ms": 275.998,
-        "min_ms": 250.7251,
-        "max_ms": 285.8496,
-        "stdev_ms": 15.6422,
-        "repeats": 7
+        "median_ms": 333.2149,
+        "min_ms": 260.1329,
+        "max_ms": 374.0344,
+        "stdev_ms": 39.8555,
+        "repeats": 11
       },
       "overall_score": 79.6,
       "clash_score": 13.22,
-      "us_per_atom": 18.411
+      "us_per_atom": 20.026
     }
   ],
   "interface_scaling": [
@@ -345,11 +345,11 @@
       "salt_bridges": 3,
       "hbonds": 343,
       "score_interface": {
-        "median_ms": 28.8977,
-        "min_ms": 28.4516,
-        "max_ms": 47.7802,
-        "stdev_ms": 8.1244,
-        "repeats": 7
+        "median_ms": 24.2735,
+        "min_ms": 23.0039,
+        "max_ms": 43.0451,
+        "stdev_ms": 6.5467,
+        "repeats": 11
       }
     },
     {
@@ -358,11 +358,11 @@
       "salt_bridges": 3,
       "hbonds": 343,
       "score_interface": {
-        "median_ms": 39.9765,
-        "min_ms": 38.7124,
-        "max_ms": 56.1575,
-        "stdev_ms": 7.9167,
-        "repeats": 7
+        "median_ms": 33.6768,
+        "min_ms": 32.9832,
+        "max_ms": 52.6015,
+        "stdev_ms": 5.6987,
+        "repeats": 11
       }
     },
     {
@@ -371,11 +371,11 @@
       "salt_bridges": 3,
       "hbonds": 343,
       "score_interface": {
-        "median_ms": 75.5415,
-        "min_ms": 59.9861,
-        "max_ms": 79.1042,
-        "stdev_ms": 8.9645,
-        "repeats": 7
+        "median_ms": 54.488,
+        "min_ms": 52.8896,
+        "max_ms": 74.6079,
+        "stdev_ms": 8.1234,
+        "repeats": 11
       }
     },
     {
@@ -384,11 +384,11 @@
       "salt_bridges": 3,
       "hbonds": 343,
       "score_interface": {
-        "median_ms": 122.0577,
-        "min_ms": 106.6446,
-        "max_ms": 177.0178,
-        "stdev_ms": 22.4313,
-        "repeats": 7
+        "median_ms": 124.2623,
+        "min_ms": 112.9259,
+        "max_ms": 162.9946,
+        "stdev_ms": 17.193,
+        "repeats": 11
       }
     },
     {
@@ -397,11 +397,11 @@
       "salt_bridges": 3,
       "hbonds": 343,
       "score_interface": {
-        "median_ms": 261.458,
-        "min_ms": 246.2449,
-        "max_ms": 450.9574,
-        "stdev_ms": 72.7301,
-        "repeats": 7
+        "median_ms": 240.9718,
+        "min_ms": 216.5618,
+        "max_ms": 297.4358,
+        "stdev_ms": 28.9163,
+        "repeats": 11
       }
     }
   ],
@@ -411,44 +411,44 @@
     "n_violations": 0,
     "n_unassignable": 0,
     "detect_chirality_violations": {
-      "median_ms": 8.3226,
-      "min_ms": 7.1203,
-      "max_ms": 8.4993,
-      "stdev_ms": 0.5958,
-      "repeats": 7
+      "median_ms": 9.3422,
+      "min_ms": 9.1692,
+      "max_ms": 9.7045,
+      "stdev_ms": 0.1765,
+      "repeats": 11
     },
     "correct_af3_output": {
-      "median_ms": 8.8079,
-      "min_ms": 7.6373,
-      "max_ms": 28.0914,
-      "stdev_ms": 7.3274,
-      "repeats": 7
+      "median_ms": 6.1227,
+      "min_ms": 5.7956,
+      "max_ms": 38.3705,
+      "stdev_ms": 9.6768,
+      "repeats": 11
     },
     "mirror_pdb": {
-      "median_ms": 17.1764,
-      "min_ms": 10.3816,
-      "max_ms": 17.9072,
-      "stdev_ms": 3.3515,
-      "repeats": 7
+      "median_ms": 6.3729,
+      "min_ms": 5.9473,
+      "max_ms": 6.6838,
+      "stdev_ms": 0.2085,
+      "repeats": 11
     }
   },
   "ramachandran_batch": {
     "n_points": 20000,
     "batched": {
-      "median_ms": 6.9284,
-      "min_ms": 6.6355,
-      "max_ms": 7.1288,
-      "stdev_ms": 0.1664,
-      "repeats": 7
+      "median_ms": 3.908,
+      "min_ms": 3.8339,
+      "max_ms": 4.1214,
+      "stdev_ms": 0.0759,
+      "repeats": 11
     },
     "per_residue": {
-      "median_ms": 175.0861,
-      "min_ms": 161.6672,
-      "max_ms": 188.5049,
-      "stdev_ms": 18.9771,
-      "repeats": 2
+      "median_ms": 72.2235,
+      "min_ms": 70.5929,
+      "max_ms": 75.3525,
+      "stdev_ms": 2.4188,
+      "repeats": 3
     },
-    "speedup": 25.27
+    "speedup": 18.48
   },
-  "peak_rss_mb": 194.9
+  "peak_rss_mb": 177.5
 }

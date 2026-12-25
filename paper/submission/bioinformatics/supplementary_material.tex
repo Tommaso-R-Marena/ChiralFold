@@ -28,10 +28,12 @@
 \newtheorem{remark}{Remark}
 
 \title{Supplementary Material\\
-\large ChiralFold: systematic detection of D-amino acid stereochemistry errors in the Protein Data Bank}
+\large Flagged but rarely fixed: origin and fate of chirality errors in the Protein Data Bank}
 \author{Tommaso R. Marena}
 \date{}
 
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
 \begin{document}
 \maketitle
 
@@ -40,14 +42,28 @@
 
 \section{Supplementary Methods}
 
+\subsection{Reading the validation reports}
+The wwPDB snapshots are public (\url{https://pdbsnapshots.s3.us-west-2.amazonaws.com}). \repopath{benchmarks/archive_chirality/scan_reports.py} streams every \texttt{*\_validation.xml.gz} file of one snapshot and keeps each \texttt{chiral-outlier} element. The three snapshots are those of 3~December 2014, the first with reports for the whole archive, 1~January 2017 and 1~January 2026. A later copy (15~April 2026) holds reports but no coordinates and was not used. One report of 2014 (4P3R) is not valid XML; it lists no C$\alpha$ centre with the wrong hand and was left out. The resulting tables (\repopath{results/archive_chirality/entries_*.csv.gz}, \repopath{flags_*.csv.gz}) are in the repository, so no later step needs the reports.
+
+The wwPDB program calls a centre \texttt{WRONG HAND} when the sign of its chiral volume contradicts the CCD, and \texttt{PLANAR} when the volume is close to zero. \repopath{summarise_archive.py} counts centres and entries by residue class, deposition year, method and processing site.
+
+\subsection{Assigning the fate of a flagged centre}
+Only amino-acid C$\alpha$ centres are followed, because the 2020 carbohydrate remediation renamed and renumbered sugars. A centre is identified by entry, chain, residue number, insertion code and residue name. If the later report does not list it, \repopath{analyse_fate.py} reads both coordinate files. If the residue is no longer there under its old name, the residue whose C$\alpha$ lies within 0.1~\AA\ of the old position is used. The hand is then compared with the name it has now. A centre counts as wrong if it is wrong in any model or any alternate conformer, as in the reports. If the four atoms are at the same places but under exchanged names, the outcome is ``atom names corrected''. Three entries with flagged centres were replaced on 10 December 2014 and were followed into their successors (1BGL and 1BGM into 4V40, 4ULT into 4U50). The 2014 copy also holds two reports for entries that were no longer in the archive (2W74 and 3TN1); they were left out. Table~\ref{tab:si_fate} lists all outcomes.
+
+\subsection{Exchanged atom names}
+\repopath{atom_name_swaps.py} takes the conformer that most contradicts the label. The atom bonded to N of the next residue is the true C, and the atom bonded to C of the previous residue is the true N; at a chain end, the atom bonded to O is taken as C. A bond is any distance below 1.75~\AA. Ser68 of 1JL0, wrong in the 2014 copy and renamed in a revision of 2015, is measured on every run as a positive control.
+
+\subsection{Tracing D labels}
+\repopath{trace_labels.py} reads the legacy-format files of the annual snapshots from 3~January 2005 on. ``First archived copy'' is the earliest snapshot that contains the entry, so for entries released before 2005 it is the 2005 state. A residue is matched when a C$\alpha$ lies at the same position to within rounding; 2{,}002 of 2{,}046 were matched.
+
 \subsection{Ramachandran benchmark protocol}
 Era-representative stratified sampling across X-ray ultra ($\leq$1.20~\AA), high, medium, low, NMR, and cryo-EM bins (seed 20260612). mmCIF$\to$PDB conversion uses chain-ID remapping (A--Z, 0--9). Structures with $>$36 distinct chains skipped. Script: \repopath{benchmarks/expand_ramachandran_benchmark.py}.
 
-\subsection{Experimental validation protocol}
-Automated cross-check of all 16 error structures: \repopath{benchmarks/experimental_structure_validation.py} queries RCSB entry metadata (method, resolution) and wwPDB CCD InChI stereochemistry; results in \repopath{results/experimental_validation_report.json}. Reproduce in Colab: \repopath{demos/D_Residue_Experimental_Validation.ipynb}. PDB 5M2K exclusion: \repopath{results/5m2k_benchmark_exclusion.json}.
+\subsection{Cross-check of the 15 mismatched entries}
+\repopath{benchmarks/experimental_structure_validation.py} makes three comparisons for each entry: the hand of the coordinates with that of the L parent in the CCD, the hand of the CCD entry for the label, and the flag in the wwPDB report. The CCD hand is measured from the dictionary's own coordinates. All 15 entries pass all three (\repopath{results/experimental_validation_report.json}). This confirms that label and coordinates disagree. It does not say which is wrong; that is the subject of main-text Table~2 and \repopath{results/archive_chirality/mismatch_origins.csv}.
 
 \subsection{Mirror-image, AF3 correction, and enumeration}
-L$\leftrightarrow$D reflection: $(x,y,z)\to(-x,y,z)$. Because reflection is an isometry, all pairwise distances (and therefore MolProbity-style clashscore) are unchanged before vs.\ after mirroring (\repopath{tests/test_clash_preservation.py}). AF3 correction reflects only the violating C$\alpha$ (and HA if present) across the N--C--C$\beta$ plane, preserving CA--N, CA--C, and CA--C$\beta$ bond lengths exactly and driving residual chirality violations to 0\%. Diastereomer enumeration scores $2^k$ L/D patterns. Interface scoring uses BSA, H-bonds, and salt bridges.
+L$\leftrightarrow$D reflection: $(x,y,z)\to(-x,y,z)$. Because reflection is an isometry, all pairwise distances (and therefore MolProbity-style clashscore) are unchanged before vs.\ after mirroring (\repopath{tests/test_clash_preservation.py}). AF3 correction inverts a wrong centre by reflecting C$\beta$ and H$\alpha$ across the plane through N, C$\alpha$ and C. That plane holds three of the four substituents, so the reflection inverts the stereocentre, leaves every backbone atom exactly where it was, and preserves all four bonds to C$\alpha$ and both the N--CA--C$\beta$ and C--CA--C$\beta$ angles; residual violations go to 0\%. Atoms beyond C$\beta$ follow under a proper rotation, which keeps the side chain's own internal geometry and any second stereocentre inside it (Ile C$\beta$, Thr C$\beta$); $\chi_1$, a free torsion, is then turned in 10$^\circ$ steps to the setting with the least heavy-atom overlap below 2.8~\AA\ against the rest of the structure. Releases up to v3.6.0 reflected C$\alpha$ instead, which moved it by about 1~\AA\ and distorted the two adjoining peptide units (Table~\ref{tab:si_geometry}; \repopath{benchmarks/af3_correction_geometry.py}). A side chain that is covalently linked to the rest of the structure (a disulfide, a modified-residue link) still needs refinement. Diastereomer enumeration scores $2^k$ L/D patterns. Interface scoring uses BSA, H-bonds, and salt bridges.
 
 \subsection{Clashscore implementation}
 ChiralFold clashscore counts non-bonded atom pairs with van der Waals overlap $\geq$0.4~\AA\ (KD-tree neighbour search), reported per 1000 heavy atoms. Radii follow Bondi for heavy atoms and Probe-like $1.17$~\AA\ for hydrogen. Implementation details:
@@ -58,7 +74,7 @@ ChiralFold clashscore counts non-bonded atom pairs with van der Waals overlap $\
   \item \textbf{Exclude} disulfide SG--SG bridges.
   \item \textbf{H-bond geometry gate:} a polar H$\cdots$acceptor contact suppresses a clash only if H$\cdots$Acc $\leq$2.5~\AA\ and the donor--H--Acc angle is $\geq$120$^\circ$; heavy N$\cdots$O pairs only in the 2.5--3.5~\AA\ window. Carbon-bound HA/HA2/HA3 are never treated as H-bond donors.
 \end{itemize}
-Clashscore feeds the composite 0--100 quality score (15 of 100 points) in the CLI/web UI. It is \emph{not} an input to the PDB-wide D-residue survey (signed volume only; independent numpy verifier) nor to the primary Ramachandran calibration ($n=362$). A secondary 31-structure MolProbity head-to-head panel (\repopath{results/molprobity_comparison.json}) was regenerated after these rules: mean ChiralFold clashscore~$27.4$ (wwPDB panel mean~$18.0$; median CF~$15.3$). An earlier distance-gated implementation that scored covalent 1--3 contacts and deposited hydrogens inflated the same panel mean to $\sim$265 and is superseded. Tests: \repopath{tests/test_clash_exclusions.py}, \repopath{tests/test_clash_preservation.py}.
+Clashscore feeds the composite 0--100 quality score (15 of 100 points) in the CLI/web UI. It is \emph{not} an input to the PDB-wide D-residue survey (signed volume only; no ChiralFold code) nor to the primary Ramachandran calibration ($n=362$). A secondary 31-structure MolProbity head-to-head panel (\repopath{results/molprobity_comparison.json}) was regenerated after these rules: mean ChiralFold clashscore~$27.4$ (wwPDB panel mean~$18.0$; median CF~$15.3$). An earlier distance-gated implementation that scored covalent 1--3 contacts and deposited hydrogens inflated the same panel mean to $\sim$265 and is superseded. Tests: \repopath{tests/test_clash_exclusions.py}, \repopath{tests/test_clash_preservation.py}.
 
 \subsection{Structure input formats and remote fetch}
 CLI and Gradio (local / Hugging Face Space) accept:
@@ -68,35 +84,33 @@ CLI and Gradio (local / Hugging Face Space) accept:
 \end{itemize}
 Commands: \texttt{chiralfold fetch}, \texttt{chiralfold audit --id}, \texttt{chiralfold correct-af3 --id}. Fetch is download-only---ChiralFold does not run AF2/Boltz/AF3 inference. The Space prefers bundled CSS and exposes an in-app Light/Dark theme toggle (\texttt{?\_\_theme=light|dark}).
 
-\subsection{Unusual cases: macrocycles, non-standard ligands, and density}
-The signed-volume C$\alpha$ classifier does not require standard protein geometry. Representative edge cases (\repopath{demos/Demo_Unusual_Cases_Clash_Safety.ipynb}):
-\begin{itemize}[leftmargin=*]
-  \item \textbf{Cyclic / strained peptides:} PDB 1XT7 (daptomycin) and 2RMI (astressin).
-  \item \textbf{Non-standard CCD ligands:} PDB 1OF6 (eight DTY$\leftarrow$L-Tyr); 1BG0/1P52 (DAR$\leftarrow$L-Arg).
-  \item \textbf{High-resolution density:} PDB 1HHZ (0.99~\AA) DAL error.
-  \item \textbf{Non-protein Rama exclusion:} PDB 5M2K (vancomycin glycopeptide).
-\end{itemize}
+\subsection{Agreement of ChiralFold with the wwPDB flags}
+\repopath{benchmarks/archive_chirality/chiralfold_vs_wwpdb.py} runs \repopath{audit_pdb} on the legacy-format file of every surveyed entry with a mismatch or a flat centre, and on random samples (fixed seed) of 150 entries that have a flagged C$\alpha$ and 150 that do not, each with at most 5{,}000 residues. Entries without a legacy-format file were skipped, which left 25, 149 and 138 entries. Every component the dictionary gives a hand to is compared, modified residues included. ChiralFold found 27 of 27 flagged centres in the first group and 306 of 312 in the second, and reported nothing that the wwPDB does not flag in any group. Ten of the agreements are on modified residues (\texttt{M3L} twice, \texttt{HYP}, \texttt{PHL}, \texttt{MAA}, \texttt{FME}, \texttt{SET}, \texttt{6ZS}, \texttt{CAS}, \texttt{NMM}). The six misses (1EBH A38 and B38, 1O6V B462, 2CI8 A286, 2O9U X1096, 3PAZ A1) are in alternate conformers: in five of them the residue's backbone is split across alternates, so the one self-consistent conformer ChiralFold reads is missing an atom of the tetrahedron, and in 2CI8 the wrong hand is in the minority conformer (occupancy 0.20).
 
-\subsection{Five-minute offline reproduction}
-\repopath{python benchmarks/reproduce_d_residue_errors.py} (numpy only; Colab: \repopath{demos/Reproduce_PDB_D_Residue_Errors_5min.ipynb}).
+\paragraph{Where the expected hand comes from.} Up to v3.6.0 a residue name the auditor did not know was taken to be D if its atoms were \texttt{HETATM} records and L if they were \texttt{ATOM} records. Modified L residues are deposited as \texttt{HETATM}, so \texttt{CSO}, \texttt{CME}, \texttt{KCX} and the like were reported as wrong when they were not: 79 such reports in this comparison, and no true one. The expected hand now comes from \repopath{chiralfold/data/ccd_chirality.json}, built by \repopath{benchmarks/build_ccd_chirality_table.py} from two sources that have to agree, the component's \texttt{chem\_comp.type} and the hand measured from the component's own idealised coordinates: 1{,}066 L and 120 D components. A component with no hand of its own (glycine, AIB), one whose idealised coordinates define no C$\alpha$ tetrahedron, and the 49 whose two sources disagree are reported as unchecked, never as wrong. The correction function follows the same table.
 
-\subsection{mmCIF known-error re-verification and universe survey}
-The primary survey used legacy PDB files. We subsequently (i)~re-parsed all 16 known-error structures from native RCSB mmCIF and (ii)~enumerated the live mmCIF-only universe of entries containing any of the 18 standard D-amino acid CCD codes (RCSB polymer+ligand search, then HEAD filter for missing legacy \texttt{.pdb}). The historically cited ``$\sim$245'' figure counted failed legacy downloads against a broad DPN/DAS/DAL enumeration; the checkable live mmCIF-only set is smaller ($n=79$ at freeze). Script: \repopath{benchmarks/mmcif_d_residue_expansion.py} (\texttt{--mode both}); Colab: \repopath{demos/Reproduce_mmCIF_D_Residue_Survey.ipynb}. Known-error cohort recovers 29/29 mismatches; the universe cohort reports one additional clear mismatch (9BC4 DLE, $V=+2.82$~\AA$^3$).
+\subsection{Offline recomputation}
+\repopath{benchmarks/reproduce_d_residue_errors.py} recomputes all signed volumes from the stored coordinates (numpy only; Colab: \repopath{demos/Reproduce_PDB_D_Residue_Errors_5min.ipynb}).
+
+\subsection{Relation to the first version of the survey}
+Preprints and releases of ChiralFold up to v3.6.0 reported 12{,}573 residues and 29 errors in 16 structures. That survey read whatever legacy-format files were in a working directory. It included 352 residues from ChiralFold's own mirror-image output and 24 rows counted twice, and it missed entries without a legacy-format file. It also counted two flat centres (1KO0 and 2H9E) as errors. The present survey removes these problems, adds 9BC4 and replaces the earlier classification of causes, which was wrong for several entries.
 
 \subsection{AF3-mimetic correction resource benchmark}
-Synthetic AF3-mimetic Childs-system peptide PDBs with the published 51\% AF3 D-peptide violation rate as external reference. Across DP19, DP9, and DP12 (39 auditable residues; 20 synthetic inverted stereocenters), ChiralFold detected 100\% of inverted stereocenters, corrected 100\% to the expected signed-volume class, and left 0\% residual violations. Full pipeline: 0.038~s total. Data: \repopath{results/af3_resource_benchmark.json}.
+Synthetic AF3-mimetic Childs-system peptide PDBs with the published 51\% AF3 D-peptide violation rate as external reference. Across DP19, DP9, and DP12 (39 auditable residues; 20 synthetic inverted stereocenters), ChiralFold detected 100\% of inverted stereocenters, corrected 100\% to the expected signed-volume class, and left 0\% residual violations. Full pipeline: 0.035~s total. Data: \repopath{results/af3_resource_benchmark.json}.
 
 \subsection{Implementation performance and scaling}
 \label{sec:si_performance}
 All five auditor checks share one column-oriented per-residue coordinate table, built once per structure, and evaluate signed volumes, bond lengths, bond angles and backbone dihedrals as batched array operations. Clash candidates are enumerated with a KD-tree whose radius is the largest distance that can produce an overlap, $2\max_i r_i - 0.4$~\AA\ rather than $2\max_i r_i$ (about 27\% fewer candidate pairs by volume), then filtered by a vectorised overlap test, then by a \texttt{searchsorted} lookup against the covalent-exclusion set packed as \texttt{int64} keys $i\,n+j$, and only then by the per-pair Probe-style hydrogen-bond geometry test. Reordering is exact because the H-bond rule can only suppress a clash, never create one. Same-residue $1$--$2$/$1$--$3$/$1$--$4$ exclusions are memoised per distinct (residue name, atom-name signature) pair rather than recomputed by breadth-first search for every residue, and Reduce-style HN/H$\alpha$ placement is planned in one pass then evaluated in three batched calls. Agreement of every batched kernel with its scalar reference is asserted to machine precision in \repopath{tests/test_regressions_v360.py}.
 
-Measured on a tiled-3IWY series (Fig.~S5): \repopath{audit_pdb} costs 15--18~$\mu$s per atom and is linear in atom count from 1{,}589 to 25{,}424 atoms; clash detection accounts for 59\% of the total at the largest size, PDB parsing 27\%, and the four backbone checks together under 3\%. Against v3.5.1 the auditor is $3.5$--$3.9\times$ faster, \repopath{score_interface} $3.1$--$6.1\times$, chirality detection $1.3\times$, and batched Ramachandran classification $25\times$ at 20{,}000 $\varphi/\psi$ points. Receptor:ligand contacts are enumerated with a KD-tree instead of a dense $N_\mathrm{rec}\times N_\mathrm{lig}$ distance matrix: two 8{,}000-atom chains previously needed 1{,}349~MB and 5.6~s and now need 192~MB and 0.9~s, and pairs large enough to exhaust memory are now scorable. Reproduce with \repopath{benchmarks/performance_benchmark.py} (absolute) and \repopath{benchmarks/compare_baseline_performance.py} (before/after via a git worktree at the baseline revision, timing identical public-API code in both checkouts). Reports: \repopath{results/performance_benchmark.json}, \repopath{results/performance_comparison.json}.
+Measured on a tiled-3IWY series (Fig.~S4): \repopath{audit_pdb} costs 11--20~$\mu$s per atom from 1{,}589 to 25{,}424 atoms; clash detection accounts for 55--65\% of the total, PDB parsing 27--30\%, and the four backbone checks together under 4\%. Against v3.5.1 the auditor is $2.5$--$3.1\times$ faster, \repopath{score_interface} $2.1$--$4.9\times$, chirality detection $1.6\times$, and batched Ramachandran classification $18\times$ faster than per-residue classification at 20{,}000 $\varphi/\psi$ points. Absolute times are from a shared cloud container and vary by up to a factor of two between runs; the ratios are measured within one run. Receptor:ligand contacts are enumerated with a KD-tree instead of a dense $N_\mathrm{rec}\times N_\mathrm{lig}$ distance matrix: two 8{,}000-atom chains previously needed 1{,}349~MB and 5.6~s and now need 192~MB and 0.9~s, and pairs large enough to exhaust memory are now scorable. Reproduce with \repopath{benchmarks/performance_benchmark.py} (absolute) and \repopath{benchmarks/compare_baseline_performance.py} (before/after via a git worktree at the baseline revision, timing identical public-API code in both checkouts). Reports: \repopath{results/performance_benchmark.json}, \repopath{results/performance_comparison.json}.
 
-\subsection{Implementation correctness audit (v3.6.0)}
+\subsection{Implementation correctness audit}
 \label{sec:si_correctness}
-The toolkit's internal checks were re-derived against reference conventions. Defects found and fixed, each with a dedicated regression test:
+The toolkit's internal checks were re-derived against reference conventions. Defects found and fixed, each with a dedicated regression test. The first two were found while writing this paper; the rest in v3.6.0.
 
 \begin{itemize}\itemsep2pt
+\item \textbf{The expected hand came from the record type.} For a residue name it did not know, the auditor and the corrector expected D if the atoms were \texttt{HETATM} records and L if they were \texttt{ATOM} records. Modified L residues are deposited as \texttt{HETATM}, so correct ones were reported as wrong: 79 reports in the comparison above, and not one of them true. Both now read the expected hand from the chemical component dictionary, and a component with no hand of its own is left unchecked. The Ramachandran region types follow the same table, so a D residue whose code is not one of the 19 standard ones is no longer scored against the L contours; of the 363 structures in the calibration panel only two hold such a component (5M2H, 5M2K) and both still give 0.0\% outliers, so no reported value changes.
+\item \textbf{Inverting a centre moved the backbone.} The correction reflected C$\alpha$ across the N--C--C$\beta$ plane. The bonds to C$\alpha$ kept their lengths, but C$\alpha$ itself moved about 1~\AA, so the angles and torsions it shares with its neighbours were distorted (Table~\ref{tab:si_geometry}). It now reflects C$\beta$ and H$\alpha$ across the N--C$\alpha$--C plane and moves the side chain instead, leaving the backbone untouched.
 \item \textbf{$\chi_1$ sign convention.} \repopath{compute_chi1} returned the negation of the IUPAC/BioPython dihedral, so L side chains were scored against mirrored rotamer wells and a residue in the common $g^-$ rotamer was read as $g^+$. On 3IWY the $\chi_1$ outlier rate falls $55.7\%\to5.4\%$ and favoured rises $43.7\%\to93.4\%$. \repopath{compute_chi1} now matches \repopath{auditor._dihedral_deg} to machine precision.
 \item \textbf{No D-residue rotamer library.} \repopath{validate_rotamers} reported zero residues checked for every D-peptide. D-CCD codes now carry the mirrored $\chi_1$ wells (Penultimate Rotamer Library; Lovell \emph{et al.}, \emph{Proteins} \textbf{40}:389--408, 2000); MSE, HIE/HID/HIP, CYX/CYM and SEP/TPO/PTR alias to their parents. THR's $g^+$ well (62$^\circ$, the most populated for threonine) had been omitted, making roughly half of all threonines outliers.
 \item \textbf{Pseudo-C$\beta$ classification.} Residues without C$\beta$ were classified from an idealised \emph{L}-configured pseudo-C$\beta$ built from N/C$\alpha$/C. That construction fixes the side of the plane, so $V>0$ always: every D-residue with an unmodelled side chain was reported as a violation, and the corresponding ``correction'' reflected C$\alpha$ across an invented plane without inverting the real stereocentre. Detection now uses H$\alpha$ when C$\beta$ is absent (opposite sign convention, verified against ideal tetrahedral geometry) and otherwise reports the residue as unassignable. A $|V|<0.05$~\AA$^3$ planarity guard, previously present only in the auditor, now applies to the corrector as well.
@@ -108,11 +122,137 @@ The toolkit's internal checks were re-derived against reference conventions. Def
 \item \textbf{Quoted mmCIF atom names} retained their quotes, so nucleic-acid names arrived as \texttt{"O5'} and matched no downstream lookup. \textbf{Diastereomer sampling} used rejection sampling that gave up after $20n$ attempts and could silently return fewer patterns than requested; it is now exact.
 \end{itemize}
 
-None of these paths participates in the PDB-wide survey, which is computed by a numpy-only script that imports no ChiralFold code; it was re-run after every change and reproduces 12{,}573 checkable residues, 29 mismatches and 16 structures exactly.
+None of this code is used by the D-residue survey, which imports no ChiralFold code.
 
 \subsection{Experimental Childs-system deposited structures}
 Deposited experimental coordinates for Childs et al.\ systems (3IWY, 5N8T, 7YH8) were audited as a resource check; this does \emph{not} redistribute AF3 predictions. Clash and composite scores in \repopath{results/af3_experimental_systems.json} were regenerated after the Probe-style hydrogen and H-bond geometry updates.
 
+\section{Supplementary Tables}
+
+\begin{table}[h]
+\centering
+\caption{Stereocentres listed in the wwPDB validation reports of three archive copies. Entries with at least one such centre are in parentheses. ``Other'' covers ligands, sugars, nucleotides and modified residues.}
+\label{tab:si_counts}
+\small
+\begin{tabular}{llrrr}
+\toprule
+ & & Dec 2014 & Jan 2017 & Jan 2026 \\
+\midrule
+Reports read & & 93{,}607 & 125{,}161 & 246{,}900 \\
+\midrule
+Wrong hand & C$\alpha$ of L residues & 552 (304) & 1{,}819 (444) & 2{,}166 (541) \\
+ & C$\alpha$ of D residues & 25 (12) & 27 (14) & 28 (15) \\
+ & Side chains of L or D residues & 426 (203) & 749 (263) & 868 (319) \\
+ & Other & 8{,}483 (2{,}278) & 9{,}904 (2{,}499) & 20{,}986 (3{,}624) \\
+\midrule
+Planar & C$\alpha$ of L residues & 1{,}414 (871) & 3{,}280 (1{,}011) & 4{,}030 (1{,}135) \\
+ & C$\alpha$ of D residues & 6 (4) & 7 (5) & 7 (5) \\
+ & Side chains of L or D residues & 228 (150) & 375 (195) & 452 (238) \\
+ & Other & 4{,}160 (1{,}667) & 19{,}714 (1{,}950) & 70{,}656 (3{,}059) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Fate by January 2026 of amino-acid C$\alpha$ centres (L- and D-labelled) flagged in an earlier copy.}
+\label{tab:si_fate}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Wrong hand} & \multicolumn{2}{c}{Planar} \\
+Flagged in & Dec 2014 & Jan 2017 & Dec 2014 & Jan 2017 \\
+\midrule
+Centres & 576 & 1{,}846 & 1{,}419 & 3{,}287 \\
+Entries & 315 & 458 & 874 & 1{,}016 \\
+\midrule
+Still flagged for the same reason & 568 & 1{,}826 & 1{,}366 & 3{,}281 \\
+No longer flagged, but still wrong & 1 & 1 & 0 & 0 \\
+Carried over to the replacing entry & 3 & 0 & 15 & 0 \\
+Coordinates corrected & 1 & 1 & 0 & 0 \\
+Atom names corrected & 1 & 0 & 0 & 0 \\
+Residue name corrected & 1 & 0 & 0 & 0 \\
+Already right in the earlier copy & 1 & 0 & 0 & 0 \\
+C$\beta$ missing in both copies & 0 & 18 & 0 & 2 \\
+Entry replaced, not followed & 0 & 0 & 38 & 4 \\
+\midrule
+Entries with no centre fixed & 311 & 452 & 867 & 1{,}011 \\
+Entries with some centres fixed & 0 & 1 & 0 & 0 \\
+Entries with nothing left wrong & 4 & 5 & 0 & 2 \\
+Entries replaced, not followed & 0 & 0 & 7 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{D-labelled residues in the January 2026 archive, by residue name.}
+\label{tab:si_codes}
+\begin{tabular}{lrrrrl}
+\toprule
+Name & Entries & Residues checked & L coordinates & Too flat & Entries with L coordinates \\
+\midrule
+DAL & 433 & 1{,}341 & 1 & 4 & 1HHZ \\
+DAR & 138 & 581 & 2 & 2 & 1BG0, 1P52 \\
+DSG & 96 & 307 & 1 & 0 & 1XT7 \\
+DAS & 106 & 485 & 0 & 0 &  \\
+DCY & 98 & 451 & 1 & 1 & 2AOU \\
+DGN & 91 & 364 & 0 & 0 &  \\
+DGL & 218 & 832 & 0 & 0 &  \\
+DHI & 82 & 236 & 1 & 0 & 1MCB \\
+DIL & 71 & 694 & 0 & 0 &  \\
+DLE & 190 & 1{,}523 & 1 & 1 & 9BC4 \\
+DLY & 163 & 1{,}255 & 8 & 2 & 2ATS, 3RIT \\
+MED & 42 & 120 & 0 & 0 &  \\
+DPN & 185 & 746 & 2 & 1 & 1ABI, 2RMI \\
+DPR & 232 & 713 & 0 & 0 &  \\
+DSN & 180 & 792 & 2 & 0 & 1UHG, 2W76 \\
+DTH & 131 & 817 & 0 & 0 &  \\
+DTR & 128 & 490 & 0 & 0 &  \\
+DTY & 146 & 527 & 9 & 1 & 1D7T, 1OF6 \\
+DVA & 194 & 1{,}003 & 0 & 4 &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Residues with an L name whose entry says that they are D. This list is not complete: it holds only cases that the title or the molecule name of the entry decides.}
+\label{tab:si_named_l}
+\begin{tabular}{lllrp{8.2cm}}
+\toprule
+Entry & Residue & Name & $V$ (\AA$^3$) & Evidence \\
+\midrule
+1GHB & E601 & TRP & $-2.58$ & Entry title: N-acetyl-D-tryptophan bound to $\gamma$-chymotrypsin \\
+1MCH & P2 & PHE & $-1.54$ & Molecule name: N-acetyl-L-Gln-D-Phe-L-His-D-Pro-$\beta$-Ala-$\beta$-Ala-OH \\
+1MCH & P4 & PRO & $-2.15$ & Molecule name: N-acetyl-L-Gln-D-Phe-L-His-D-Pro-$\beta$-Ala-$\beta$-Ala-OH \\
+1BH1 & A14 & PRO & $-2.73$ & Entry title: D-Pro melittin; paper on D-Pro14 melittin (10.1023/A:1019741202601) \\
+1B7X & C301 & PHE & $-2.65$ & Entry title: thrombin bound to D-Phe-Pro-Arg-chloromethylketone \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Geometry around 12 residues of ubiquitin (1UBQ) that were given a D label, before correction and after each of the two ways of inverting a centre. Mean values in degrees. Reflecting C$\alpha$, which is what releases up to v3.6.0 did, moved it by 0.99~\AA\ on average (maximum 1.08) and left the distortions in the middle column. Reflecting the side chain instead moves no backbone atom at all: C$\beta$ moves 2.46~\AA\ on average (maximum 2.59) and the side-chain atoms 4.32~\AA\ (maximum 10.12). Both remove all 12 violations.}
+\label{tab:si_geometry}
+\begin{tabular}{lrrr}
+\toprule
+ & Before & \multicolumn{2}{c}{After, reflecting} \\
+\cmidrule(l){3-4}
+ & & C$\alpha$ (v3.6.0) & the side chain \\
+\midrule
+C--N--C$\alpha$ & 121.0 & 147.3 & 121.0 \\
+N--C$\alpha$--C & 107.9 & 107.9 & 107.9 \\
+C$\alpha$--C--N & 117.6 & 137.7 & 117.6 \\
+C$\alpha$--C--O & 119.0 & 95.7 & 119.0 \\
+C$\alpha$--C$\beta$--C$\gamma$ & 113.3 & 124.9 & 113.3 \\
+Deviation of $\omega$ from planar, preceding peptide bond & 2.9 & 21.3 & 2.9 \\
+Deviation of $\omega$ from planar, following peptide bond & 2.1 & 22.3 & 2.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
 \section{Supplementary Notes S1: Lean~4 chirality no-go proofs}
 \label{sec:lean_full}
 
@@ -280,53 +420,38 @@ Instantiate the four-point abstraction at atom labels $(\mathrm{N},\mathrm{C}_\a
 
 \begin{enumerate}[leftmargin=*]
   \item \textbf{Why signed volume?} It is a minimal non-distance geometric invariant that distinguishes enantiomers.
-  \item \textbf{Why MolProbity's L-only C$\alpha$ check is insufficient for D-labels.} Checking ``standard'' L chirality does not audit D-CCD codes; the formal gap is informational (sign), not merely software coverage.
   \item \textbf{Why AF3's 51\% D-peptide rate is consistent with the theory.} Diffusion that respects distance geometry without explicit stereochemical constraints has no access to the missing sign bit---but this does \emph{not} prove that AF3's full architecture is distance-only.
-  \item \textbf{Why post-hoc correction works.} Reflecting C$\alpha$ across the N--C--C$\beta$ plane injects signed geometry that distances omit, driving residual violations to 0\% in the synthetic benchmark (Fig.~S4).
+  \item \textbf{Why post-hoc correction works.} Reflecting C$\beta$ and H$\alpha$ across the N--C$\alpha$--C plane injects signed geometry that distances omit, which removes all residual violations in the synthetic benchmark (Fig.~S3) without moving the backbone (Table~\ref{tab:si_geometry}).
 \end{enumerate}
-
-\section{Supplementary Tables}
-
-\subsection{Table S1: All 29 D-label/L-coordinate mismatches}
-Full machine-readable dataset: \repopath{results/d_residue_verification.csv} (filter \texttt{signed\_volume}$>0$). Structure-level classification: \repopath{results/error_table_verified.csv} and \repopath{results/error_classification.json}. Summary: 6 Stereochem, 18 CCD-Code, 3 Mislabel, 2 Borderline across 16 PDB entries.
-
-\subsection{Table S2: Formal no-go theorems (compact)}
-See Table~\ref{tab:lean_full} above (Notes~S1) for the full catalog. The main text Table~1 highlights five biology-facing theorems.
 
 \section{Supplementary Figures}
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.92\textwidth]{fig3_signed_volume_distribution.png}
-\caption{\textbf{Figure S1.} Signed C$\alpha$ tetrahedron volume for 12{,}573 checkable D-labeled residues (log count). Teal: correct D-chirality ($V<0$); red: L-coordinates at D-labels ($V>0$, $n=29$). Vertical line: $V=0$ decision boundary used throughout the survey.}
-\end{figure}
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.92\textwidth]{fig5_ccd_heatmap.png}
-\caption{\textbf{Figure S2.} Left: per-CCD error rate (\%). Right: mismatch counts by error class (Stereochem, CCD-Code, Mislabel, Borderline) across the 18 standard D-amino acid codes. Colorbar: raw count. Supports the claim that errors concentrate in a minority of CCD codes (notably DTY, DLY).}
+\includegraphics[width=0.6\textwidth]{fig6_ramachandran_expanded.png}
+\caption{Ramachandran outlier percentages from ChiralFold and from the wwPDB reports for 362 structures (5M2K, a glycopeptide antibiotic with an outlier value above 50\%, is left out). Agreement is moderate (Spearman $\rho=0.52$, 95\% CI 0.42--0.61). About half the structures have no outliers by the wwPDB count; among those that do ($n=157$), $\rho=0.51$. Pearson $r$ is 0.85 without 5M2K and 0.33 with it.}
 \end{figure}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.85\textwidth]{fig4_bland_altman.png}
-\caption{\textbf{Figure S3.} Bland--Altman agreement of ChiralFold vs wwPDB Ramachandran outlier percentages on the $n=31$ pilot benchmark. Bias near zero; dashed lines: 95\% limits of agreement. Marker color: experimental method (X-ray / NMR / cryo-EM). Complements the $n=362$ Spearman calibration in main-text Fig.~2.}
+\caption{Bland--Altman agreement of ChiralFold vs wwPDB Ramachandran outlier percentages on the $n=31$ pilot benchmark. Mean difference $-0.23$ percentage points (solid line); dashed lines: 95\% limits of agreement. Marker color: experimental method (X-ray / NMR / cryo-EM). Complements Fig.~S1.}
 \end{figure}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.95\textwidth]{fig7_af3_resource_benchmark.png}
-\caption{\textbf{Figure S4.} Synthetic AF3-mimetic correction benchmark (three Childs-system peptides). Left: detection recall, correction-to-expected-sign, and residual violation rate (\%). Right: wall times (ms) for detection, correction, and the full \texttt{correct\_af3\_output} pipeline (38.3~ms total). Supports correction as a fast stereochemistry post-process, not AF3 re-inference.}
+\caption{Synthetic AF3-mimetic correction benchmark (three Childs-system peptides). Left: detection recall, correction-to-expected-sign, and residual violation rate (\%). Right: wall times (ms) for detection, correction, and the full \texttt{correct\_af3\_output} pipeline (38.3~ms total). Supports correction as a fast stereochemistry post-process, not AF3 re-inference.}
 \end{figure}
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.95\textwidth]{fig8_performance.png}
-\caption{\textbf{Figure S5.} Implementation performance. (a)~\repopath{audit_pdb} wall time versus structure size on a tiled-3IWY series (log--log), with the per-check breakdown and an ideal-linear guide; total cost is linear in atom count at 15--18~$\mu$s per atom. (b)~Speedup over v3.5.1 by operation. Medians of 7 timed repetitions after warm-up. See Supplementary Methods~\ref{sec:si_performance}.}
+\caption{Implementation performance. (a)~\repopath{audit_pdb} wall time versus structure size on a tiled-3IWY series (log--log), with the per-check breakdown and an ideal-linear guide; total cost is linear in atom count at 15--18~$\mu$s per atom. (b)~Speedup over v3.5.1 by operation. Medians of 7 timed repetitions after warm-up. See Supplementary Methods~\ref{sec:si_performance}.}
 \end{figure}
 
 \section{Extended statistics}
-Ramachandran $n=362$ (post-5M2K exclusion): \repopath{results/ramachandran_279struct_chainfix_summary.json} --- Spearman $\rho=0.52$; Pearson $r=0.85$ (0.33 if 5M2K retained). Pilot $n=31$ Bland--Altman and bootstrap CIs: \repopath{paper/stats_extended.json} via \repopath{paper/stats_analysis.py} (seed 42). Deposition-year logistic OR$=1.60$/year; CCD clustering $\chi^2=113.78$ ($p=2.33\times10^{-16}$).
+Ramachandran agreement for $n=362$: \repopath{results/ramachandran_279struct_chainfix_summary.json}. Pilot panel of 31 structures, Bland--Altman limits and bootstrap intervals: \repopath{paper/stats_extended.json}, written by \repopath{paper/stats_analysis.py} (seed 42). Tests on deposition year and on clustering of errors by residue code, reported with the first version of the survey, are withdrawn.
 
 \section*{Acknowledgments (formal proofs)}
 Formal verification was assisted by Aristotle (Harmonic). Lean sources and this Notes~S1 narrative are part of the ChiralFold v3.6.0 release.

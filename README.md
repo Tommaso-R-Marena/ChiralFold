@@ -86,7 +86,7 @@ Platform notes: [`docs/INSTALL.md`](docs/INSTALL.md) · PyPI publishing: [`docs/
 
 ## Reviewer path (&lt;5 minutes, offline)
 
-Reproduce the **29 D-label / L-coordinate mismatches** from the frozen survey CSV — no network beyond clone, numpy only:
+Recompute the **28 D-label / L-coordinate mismatches** from the stored survey coordinates — no network beyond clone, numpy only:
 
 ```bash
 git clone --depth 1 https://github.com/Tommaso-R-Marena/ChiralFold.git
@@ -95,7 +95,7 @@ pip install numpy
 python benchmarks/reproduce_d_residue_errors.py
 ```
 
-Expected: `12,573` checkable residues · `29` errors · `16` structures · rate `0.23%`.
+Expected: `13,277` checkable residues · `28` mismatches · `15` structures · rate `0.21%`.
 
 ---
 
@@ -126,10 +126,13 @@ CLI (same fetchers): `chiralfold fetch P04637`, `chiralfold audit --id 1UBQ`,
 
 | Result | Number | Artefact |
 |--------|--------|----------|
-| PDB-wide D-residue survey (legacy `.pdb`) | **12,573** residues · **29** errors in **16** structures (0.23%) · **4,623** files | `results/d_residue_verification_summary.json` |
-| mmCIF known-error re-verify | **29/29** mismatches recovered in **16** structures | `results/mmcif_d_residue_expansion_summary.json` |
-| mmCIF-only universe survey | **79** live mmCIF-only D-AA entries · **1** new clear error (**9BC4** DLE, V=+2.82) | `results/mmcif_only_universe_ids.json` |
-| Experimental validation | **14/14** non-borderline pass (2 borderline) | `results/experimental_validation_report.json` |
+| D-residue survey, whole PDB (1 Jan 2026) | **13,277** residues in **1,261** entries · **28** with L coordinates in **15** entries (0.21%) | `results/d_residue_verification_summary.json` |
+| Already flagged by wwPDB validation reports | **28/28** | `results/d_residue_verification.csv` |
+| Which side is wrong? | label **18** residues / 9 entries · coordinates **4** / 4 · unresolved **6** / 2 | `results/archive_chirality/mismatch_origins.csv` |
+| D labels added by later archive clean-ups | **141** of 2,002 traceable residues; 6 of the 15 mismatched entries | `results/archive_chirality/d_label_history_summary.json` |
+| New X-ray entries with a wrong-hand L residue | **0.63%** (deposited 2006–2009) → **0.04%** (2010–2013) | `results/archive_chirality/archive_summary_20260101.json` |
+| Flagged centres corrected, Dec 2014 → Jan 2026 | **3** of **576** | `results/archive_chirality/fate_20141203_20260101_wrong_hand.json` |
+| ChiralFold vs wwPDB chirality flags, 312 entries | **333/339** found · **0** extra | `results/archive_chirality/chiralfold_vs_wwpdb.json` |
 | Ramachandran vs wwPDB (paper) | **n=362** · Spearman **ρ=0.52** · Pearson **r=0.853** | `results/ramachandran_279struct_chainfix_summary.json` |
 | AF3 synthetic correction | **100%** detection · **0%** residual · ~38 ms | `results/af3_resource_benchmark.json` |
 | Mirror clashscore | **Unchanged** (isometry) | `tests/test_clash_preservation.py` |
@@ -180,7 +183,7 @@ Machine-checked theorems in [`formal/chirality_nogo/`](formal/chirality_nogo/) (
 | mmCIF-only (new) | **9BC4** DLE | Universe survey; V=+2.82 Å³ |
 | Low-res / non-protein Rama | **5M2K** vancomycin | Excluded from protein Rama benchmark by pre-specified rule |
 
-Mirror L↔D is a global isometry → clashscore identical. AF3 correction reflects the violating Cα across the N–C–Cβ plane; residual chirality violations go to **0%**.
+Mirror L↔D is a global isometry → clashscore identical. AF3 correction reflects Cβ and Hα across the N–Cα–C plane and moves the side chain with them, so the backbone is left exactly as it was; residual chirality violations go to **0%**.
 
 ---
 

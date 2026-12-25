@@ -124,8 +124,7 @@ def validate_smiles_chirality(mol, seq, chirality_pattern):
         Fixed in v3.2.1: violation detection was previously non-functional
         (always returned 0). The 0% violation rate reported in Marena (2026)
         is independently confirmed by 3D coordinate geometry in
-        ``benchmarks/childs2025_comparison.py`` and
-        ``benchmarks/independent_d_residue_verification.py``.
+        ``benchmarks/childs2025_comparison.py``.
     """
     n_chiral_res = sum(1 for aa in seq if aa.upper() != "G")
 

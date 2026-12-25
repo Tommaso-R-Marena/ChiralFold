@@ -26,17 +26,15 @@ abstract: >-
   ChiralFold is a general-purpose protein stereochemistry toolkit for
   chirality-correct structure generation, PDB auditing, and mirror-image
   L↔D transformation. It includes a MolProbity-calibrated quality
-  auditor validated against wwPDB reports (Spearman ρ = 0.49, p = 0.006
+  auditor validated against wwPDB reports (Spearman ρ = 0.50, p = 0.005
   on 31 structures), an AlphaFold 3 chirality correction pipeline, and
   a mirror-image binder design workflow validated on MDM2 (dPMI-γ,
-  Kd = 53 nM). An independent verification of 12,573 D-amino acid
-  residues across 4,616 PDB files (>91% coverage of all 18 standard
-  D-amino acid CCD codes) identified 29 D-label/L-coordinate mismatches
-  in 16 deposited structures (0.23% error rate), classified as 6 genuine
-  stereochemistry errors, 18 CCD code misassignments, 3 polymer residue
-  mislabels, and 2 borderline cases — errors invisible to MolProbity.
-  The verification dataset with raw coordinates is included for
-  independent reproduction.
+  Kd = 53 nM). A survey of all 13,277 checkable D-amino-acid residues in
+  the PDB (1 January 2026) finds 28 with L coordinates, in 15 entries
+  (0.21%). All 28 are already flagged by the wwPDB validation reports.
+  In 18 of them the label, not the model, is wrong. Of 576 chirality
+  errors flagged in those reports in December 2014, three had been
+  corrected by January 2026. The data are included for reproduction.
 preferred-citation:
   type: article
   title: "ChiralFold: A General-Purpose Protein Stereochemistry Toolkit for Chirality-Correct Structure Generation and PDB Auditing"
@@ -48,10 +46,10 @@ preferred-citation:
   notes: "Preprint; DOI to be assigned upon journal publication"
 references:
   - type: article
-    title: "Has AlphaFold 3 Solved the Protein Folding Problem for D-Peptides?"
+    title: "AlphaFold 3 Fails to Predict D-peptide Chirality, Fold, and Binding Pose in Heterochiral Complexes"
     authors:
       - family-names: Childs
-        given-names: Cameron M.
+        given-names: Henry
       - family-names: Zhou
         given-names: Pei
       - family-names: Donald

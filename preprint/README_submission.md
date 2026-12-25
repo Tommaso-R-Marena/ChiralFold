@@ -1,3 +1,6 @@
+> **Superseded.** The D-residue counts, error classes and “nobody noticed” claims here are wrong. The current
+> manuscript is in `paper/submission/bioinformatics/`; see `results/DATA_README.md` for what changed.
+
 # ChiralFold — bioRxiv / arXiv Preprint Submission Package
 
 This directory contains the standalone LaTeX source for the ChiralFold

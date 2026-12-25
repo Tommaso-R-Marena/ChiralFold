@@ -9,62 +9,60 @@ All numbers below are the values produced by the canonical run that
 populated this directory and should match within rounding when
 re-executed.
 
-## 1. PDB-wide D-residue survey
+## 1. D-residue survey of the whole PDB
 
-**Script:** `benchmarks/d_residue_survey.py`
+**Script:** `benchmarks/archive_chirality/survey_d_residues.py` (numpy and gemmi; no ChiralFold)
 
-**Output:** `results/d_residue_verification.csv` (12,574 rows: 12,573 checkable D-amino acid residues + 1 incomplete-backbone row).
+**Output:** `results/d_residue_verification.csv`, `results/d_residue_verification_summary.json`,
+`results/ccd_code_coverage_summary.csv`
 
-Drives the headline figures:
-- 12,573 D-amino acid residues checked across 4,616 PDB files
-- >91% coverage of all 18 standard D-amino acid CCD codes
-- 1,209 files contained at least one D-amino acid
+Reads the native mmCIF file and the wwPDB validation report of every entry that contains one
+of 19 D-amino-acid codes, from the dated archive snapshot of 1 January 2026, so the input
+never changes. Expected:
+- 1,261 entries, 13,279 D residues, 13,277 checkable
+- 13,233 D, 28 L (15 entries), 16 too flat to call
+- all 28 already flagged WRONG HAND by the wwPDB
 
-Reproduction:
 ```bash
-python benchmarks/d_residue_survey.py
-```
-Expected wall time: 60–120 min the first run (PDB downloads).
-
-## 2. Error classification
-
-**Script:** `benchmarks/classify_d_errors.py`
-
-**Output:** `results/error_classification.json`, `results/error_table_verified.csv`
-
-Expected breakdown (from `error_classification.json`):
-- 29 D-label/L-coordinate mismatches across 16 structures
-- 0.23% error rate
-- 6 genuine stereochemistry errors
-- 18 CCD code misassignments (5 structures)
-- 3 polymer residue mislabels
-- 2 borderline cases
-
-Reproduction:
-```bash
-python benchmarks/classify_d_errors.py
+pip install numpy gemmi
+python benchmarks/archive_chirality/survey_d_residues.py   # 1-2 min, network
+python benchmarks/reproduce_d_residue_errors.py            # offline recomputation, < 1 s
 ```
 
-## 3. Independent verification (numpy only)
+## 2. Where the wrong labels came from
 
-**Script:** `benchmarks/independent_d_residue_verification.py`
+**Scripts:** `trace_labels.py`, `classify_mismatches.py` in `benchmarks/archive_chirality/`
 
-**Output:** `results/d_residue_verification_summary.json`
+**Output:** `results/archive_chirality/d_label_history.csv`, `…_summary.json`,
+`results/error_classification.json`
 
-This is the primary independent validation: it imports **no ChiralFold
-code**, only numpy and the standard library, so a reviewer can confirm
-the survey result without trusting ChiralFold. Expected JSON contents:
-- `total_d_residues`: 12,574
-- `checkable_residues`: 12,573
-- `d_correct`: 12,544
-- `l_error`: 29
-- `error_rate_pct`: 0.23
+`trace_labels.py` finds each D residue released before 2012 in its first archived copy and
+records what it was called then (about 30 s, network). `mismatch_origins.csv` is curated by
+hand, with the evidence for each verdict; `classify_mismatches.py` checks it against the
+survey and counts it.
 
-Reproduction:
+## 3. What happened to flagged errors
+
+**Scripts:** `scan_reports.py`, `summarise_archive.py`, `analyse_fate.py` in
+`benchmarks/archive_chirality/`
+
+`scan_reports.py` streams every wwPDB validation report of one snapshot (3-15 GB, 10-40 min
+each). The compressed tables it writes are in `results/archive_chirality/`, so the two
+analysis scripts run in about a minute without repeating the scans.
+
 ```bash
-python benchmarks/independent_d_residue_verification.py
+T=results/archive_chirality
+python benchmarks/archive_chirality/summarise_archive.py --tables $T --snapshot 20260101 --out $T
+python benchmarks/archive_chirality/analyse_fate.py --tables $T --baseline 20141203 --latest 20260101 --out $T
+python benchmarks/archive_chirality/atom_name_swaps.py --tables $T --snapshot 20260101 --out $T
+python benchmarks/archive_chirality/chiralfold_vs_wwpdb.py --tables $T --snapshot 20260101 --out $T
+pytest tests/test_archive_chirality.py   # offline: tables, summaries and manuscript agree
 ```
-Expected wall time: 10–30 s once the local PDB cache exists.
+
+Expected key values:
+- X-ray entries with a wrong-hand L residue: 157 of 25,046 (deposited 2006-2009), 13 of 32,868 (2010-2013)
+- Flagged in December 2014: 576 centres in 315 entries; 568 still flagged in January 2026, 3 corrected
+- ChiralFold against the flags: 333 of 339 centres found in 312 entries, nothing extra
 
 ## 4. AF3 vs ChiralFold comparison (Childs et al. 2025)
 
@@ -78,14 +76,9 @@ Expected key values:
 - 0 violations with ChiralFold
 - 0.0 ChiralFold rate vs 0.51 AF3 rate (Childs et al. 2025)
 
-Fisher's exact contingency table (canonical value from `results/summary.json`):
-
-| | violations | non-violations |
-|---|---:|---:|
-| ChiralFold | 0 | 467 |
-| AF3 (Childs) | 8,481 | 8,148 |
-
-Fisher's exact p ≈ **6.66 × 10⁻¹⁴⁴**.
+The 0% is true by construction: each residue is built with its stereochemistry given. It is
+not a comparison of predictive skill, so no significance test is reported. (Earlier versions
+quoted a Fisher p-value from an assumed AF3 table; it has been withdrawn.)
 
 Reproduction:
 ```bash
@@ -100,8 +93,8 @@ python benchmarks/childs2025_comparison.py
 
 Expected key values:
 - 31 structures (X-ray + NMR + cryo-EM, 0.48–3.4 Å)
-- Ramachandran outlier Spearman ρ ≈ 0.49 (p ≈ 0.006)
-- ChiralFold mean outlier 0.60% vs wwPDB 0.64%
+- Ramachandran outlier Spearman ρ ≈ 0.50 (p ≈ 0.005)
+- ChiralFold mean outlier 0.41% vs wwPDB 0.64%
 - 30/31 = 100% Cα correctness; 1 NMR structure (2JXR) flagged
 
 Reproduction:

@@ -1,5 +1,65 @@
 # Changelog
 
+## [Unreleased]
+
+### Corrected — the D-residue survey
+
+The survey published with v3.6.0 and earlier (12,573 residues, 29 errors in 16
+structures) was wrong in several ways and is replaced.
+
+- It read whatever files were in a working directory. 352 residues came from
+  ChiralFold's own mirror-image output, 24 rows were counted twice, and entries
+  without a legacy-format file were missing.
+- It counted two centres that are too flat to assign (1KO0, 2H9E) as errors.
+- Its explanation of the errors was wrong for several entries, and the "14/14
+  validated" check could not fail.
+- The new survey reads every entry with a D-amino-acid code in the 1 January 2026
+  archive copy: 13,277 residues, 28 with L coordinates in 15 entries (0.21%). The
+  wwPDB validation reports flag all 28 already.
+- For 18 of the 28 the label is wrong and for 4 the coordinates; 6 are unresolved
+  (`results/archive_chirality/mismatch_origins.csv`).
+
+### Added
+
+- Archive-wide results: new wrong-hand L residues became rare around 2010 (0.63% of X-ray
+  entries deposited in 2006-2009, 0.04% in 2010-2013), and 3 of the 576 centres flagged in
+  December 2014 had been corrected by January 2026.
+- `benchmarks/archive_chirality/`: reads the wwPDB validation reports of dated archive
+  copies, follows each flagged centre over time, traces D labels to the first archived
+  copy, and compares ChiralFold with the wwPDB flags.
+- `benchmarks/af3_correction_geometry.py`: measures what each of the two ways of
+  inverting a centre does to the local geometry.
+- `chiralfold/data/ccd_chirality.json`: the hand each PDB chemical component should have
+  at its Cα, measured from the component's own idealised coordinates and checked against
+  its `chem_comp.type` (1,066 L, 120 D). Built by
+  `benchmarks/build_ccd_chirality_table.py`; read through `chiralfold.ccd_chirality`.
+
+### Changed
+
+- The *Bioinformatics* manuscript is rewritten around the new results. Withdrawn claims:
+  "first" or "only" audit, errors "invisible" to existing tools, ">91% coverage", six
+  genuine stereochemistry errors, and the statistics on deposition year and clustering.
+- `correct_af3_output` no longer moves Cα. It inverts a centre by reflecting Cβ and Hα
+  across the N–Cα–C plane, moves the rest of the side chain rigidly (so a second
+  stereocentre inside it keeps its hand), and turns χ1 to the setting that clashes least.
+  The backbone, every bond length and every bond angle are now left exactly as they were;
+  before, Cα moved about 1 Å and the mean C–N–Cα angle went from 121° to 147°.
+- The auditor and the AF3 correction read the expected hand of a residue from the
+  chemical component dictionary instead of from the ATOM/HETATM record. Correct modified
+  L residues (CSO, CME, KCX, …) are no longer reported as wrong: 79 such reports in the
+  317-entry comparison, now none. Residues whose component has no hand of its own are
+  reported in the new `n_no_expectation` count rather than scored.
+- `correct_chirality` returns `n_skipped` and `side_chains_moved` in every case.
+- Ramachandran region types read the same table, so a D residue with a code outside the
+  19 standard ones takes the mirrored contours. 356 archive entries hold such a
+  component; of the calibration panels, two of the 363 structures do and none of the 31,
+  and both of the two still give 0.0% outliers, so no reported value changes.
+
+### Removed
+
+- `benchmarks/independent_d_residue_verification.py`, `classify_d_errors.py`,
+  `mmcif_d_residue_expansion.py` and their outputs, which produced the old numbers.
+
 ## [3.6.0] - 2026-07-31
 
 Correctness and performance release. No published survey number changes: the

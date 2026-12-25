@@ -1,0 +1,70 @@
+{
+  "snapshot": "20141203",
+  "reports": 93607,
+  "residues": 91419307,
+  "centres": {
+    "wrong_hand_L_label_CA": 552,
+    "wrong_hand_D_label_CA": 25,
+    "wrong_hand_side_chain": 426,
+    "wrong_hand_other": 8483,
+    "planar_L_label_CA": 1414,
+    "planar_D_label_CA": 6,
+    "planar_side_chain": 228,
+    "planar_other": 4160
+  },
+  "entries": {
+    "wrong_hand_L_label_CA": 304,
+    "wrong_hand_D_label_CA": 12,
+    "wrong_hand_side_chain": 203,
+    "wrong_hand_other": 2278,
+    "planar_L_label_CA": 871,
+    "planar_D_label_CA": 4,
+    "planar_side_chain": 150,
+    "planar_other": 1667
+  },
+  "wrong_hand_L_label_CA_top10_entries": [
+    [
+      "1jc0",
+      18
+    ],
+    [
+      "2fkw",
+      12
+    ],
+    [
+      "1nu1",
+      10
+    ],
+    [
+      "2zbb",
+      10
+    ],
+    [
+      "3dyu",
+      8
+    ],
+    [
+      "1jc1",
+      8
+    ],
+    [
+      "2o01",
+      7
+    ],
+    [
+      "3eyq",
+      6
+    ],
+    [
+      "2tbv",
+      6
+    ],
+    [
+      "1ntm",
+      6
+    ]
+  ],
+  "wrong_hand_L_label_CA_share_in_top10_entries": 0.165,
+  "wrong_hand_L_label_CA_entries_with_one": 201,
+  "xray_entries_with_wrong_hand_L_label_CA": null
+}

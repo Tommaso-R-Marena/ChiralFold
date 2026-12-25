@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """
+SUPERSEDED: reports the first D-residue survey, whose counts and error classes were wrong.
+Use benchmarks/archive_chirality/ instead.
+
 Generate publication figures for:
   Track 1: PDB-wide D-residue chirality survey (200 structures)
   Track 2: Mirror-image binding energy preservation proof

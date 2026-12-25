@@ -1,0 +1,6 @@
+pdb_id,residue,label,signed_volume,evidence
+1GHB,E601,TRP,-2.58,Entry title: N-acetyl-D-tryptophan bound to gamma-chymotrypsin
+1MCH,P2,PHE,-1.54,Molecule name: N-acetyl-L-Gln-D-Phe-L-His-D-Pro-beta-Ala-beta-Ala-OH
+1MCH,P4,PRO,-2.15,Molecule name: N-acetyl-L-Gln-D-Phe-L-His-D-Pro-beta-Ala-beta-Ala-OH
+1BH1,A14,PRO,-2.73,Entry title: D-Pro melittin; paper on D-Pro14 melittin (10.1023/A:1019741202601)
+1B7X,C301,PHE,-2.65,Entry title: thrombin bound to D-Phe-Pro-Arg-chloromethylketone
