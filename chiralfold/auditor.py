@@ -876,14 +876,19 @@ def _check_bond_geometry(source, ordered_keys: Optional[List[Tuple]] = None) -> 
 # ─────────────────────────────────────────────────────────────────────────────
 
 def _get_rtype(resname: str) -> str:
-    """Map a PDB residue name to a Ramachandran region type string."""
+    """Map a PDB residue name to a Ramachandran region type string.
+
+    A D component takes the mirrored contours. Which components are D comes
+    from :mod:`chiralfold.ccd_chirality`, so a D residue with a code outside
+    the 19 standard ones is no longer scored against L contours.
+    """
     if resname in GLYCINE_RESNAMES:
         return "glycine"
     if resname in PROLINE_RESNAMES:
         if resname == "DPR":
             return "D-proline"
         return "proline"
-    if resname in D_RESNAMES:
+    if expected_hand(resname) == "D":
         return "D-general"
     return "general"
 

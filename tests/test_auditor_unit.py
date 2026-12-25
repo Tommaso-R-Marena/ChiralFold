@@ -180,6 +180,23 @@ def test_check_chirality_covers_skip_planar_and_unknown_paths():
     assert report["n_no_expectation"] == 1
 
 
+def test_ramachandran_region_type_follows_the_component_dictionary():
+    """A D component takes the mirrored contours, whatever its code.
+
+    Only the 19 standard D codes used to, so a D residue with any other code
+    was scored against L contours. Of the 363 structures in the calibration
+    panel only 5M2H and 5M2K hold such a component, and both still audit to
+    0.0% outliers, so no published number moves.
+    """
+    assert auditor_mod._get_rtype("DAL") == "D-general"
+    assert auditor_mod._get_rtype("DBB") == "D-general"   # outside the 19 codes
+    assert auditor_mod._get_rtype("DPR") == "D-proline"
+    assert auditor_mod._get_rtype("PRO") == "proline"
+    assert auditor_mod._get_rtype("GLY") == "glycine"
+    assert auditor_mod._get_rtype("CSO") == "general"     # modified, but L
+    assert auditor_mod._get_rtype("AIB") == "general"
+
+
 def test_modified_l_residues_on_hetatm_records_are_not_reported_as_wrong():
     """The false alarm this fixes: CSO, CME and KCX are L and are HETATM.
 

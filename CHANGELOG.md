@@ -50,6 +50,10 @@ structures) was wrong in several ways and is replaced.
   317-entry comparison, now none. Residues whose component has no hand of its own are
   reported in the new `n_no_expectation` count rather than scored.
 - `correct_chirality` returns `n_skipped` and `side_chains_moved` in every case.
+- Ramachandran region types read the same table, so a D residue with a code outside the
+  19 standard ones takes the mirrored contours. 356 archive entries hold such a
+  component; of the calibration panels, two of the 363 structures do and none of the 31,
+  and both of the two still give 0.0% outliers, so no reported value changes.
 
 ### Removed
 
